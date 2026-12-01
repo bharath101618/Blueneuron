@@ -1,0 +1,30 @@
+SHRIMP DISEASE MODEL EVALUATION
+
+Validation Images: 230
+Accuracy: 57.83%
+
+VALIDATION DISTRIBUTION
+Black_Gill: 39
+Black_Gill_WSSV: 44
+Healthy: 81
+WSSV: 66
+
+CLASSIFICATION REPORT
+                 precision    recall  f1-score   support
+
+     Black_Gill       0.47      0.18      0.26        39
+Black_Gill_WSSV       0.50      0.05      0.08        44
+        Healthy       0.67      0.79      0.73        81
+           WSSV       0.52      0.91      0.66        66
+
+       accuracy                           0.58       230
+      macro avg       0.54      0.48      0.43       230
+   weighted avg       0.56      0.58      0.51       230
+
+CONFUSION MATRIX
+Rows = Actual | Columns = Predicted
+	Black_Gill	Black_Gill_WSSV	Healthy	WSSV
+Black_Gill	7	1	20	11
+Black_Gill_WSSV	5	2	6	31
+Healthy	3	0	64	14
+WSSV	0	1	5	60

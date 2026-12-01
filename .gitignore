@@ -1,0 +1,54 @@
+
+# Python temporary files
+__pycache__/
+*.py[cod]
+*.pyo
+*.log
+
+# Python virtual environments
+venv/
+.venv/
+env/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploaded images and runtime data
+backend/data/
+backend/uploads/
+backend/app/uploads/
+
+# Training datasets
+backend/datasets/
+backend/data/datasets/
+
+# Model error analysis images
+backend/disease_errors/
+
+# Frontend dependencies and builds
+frontend/node_modules/
+frontend/dist/
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+
+# Node dependencies (any folder)
+node_modules/
+
+# TensorFlow/Keras local cache
+.keras/
+**/.keras/
+`

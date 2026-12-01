@@ -1,0 +1,694 @@
+[
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-70-img-1.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-37-img-2.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-28-img-3.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-105-img-3.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-127-img-2.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-13-img-1.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-5-img-1.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-9-img-3.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-70-img-2.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-75-img-2.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-59-img-1.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-26-img-3.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-18-img-1.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-102-img-1.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-62-img-1.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-61-img-2.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-5-img-2.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-31-img-2.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-61-img-3.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-31-img-2.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-105-img-3.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-36-img-1.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-19-img-2.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-9-img-1.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-116-img-3.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-52-img-1.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-96-img-1.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-15-img-1.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-126-img-2.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-44-img-2.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-89-img-3.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-15-img-3.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-89-img-1.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-55-img-2.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-40-img-1.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-6-img-2.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-115-img-1.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-41-img-1.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-60-img-3.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-135-img-3.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-142-img-3.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-47-img-3.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-122-img-1.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-87-img-2.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-44-img-3.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-128-img-1.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-81-img-1.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-107-img-3.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-117-img-1.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-72-img-2.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-69-img-2.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-40-img-3.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-66-img-2.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-101-img-1.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-48-img-1.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-32-img-2.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-82-img-3.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-74-img-2.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-85-img-1.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-73-img-1.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-137-img-3.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-135-img-1.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-42-img-1.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-107-img-1.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-103-img-1.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-47-img-1.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-51-img-2.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-83-img-1.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-138-img-1.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-113-img-3.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-74-img-3.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-21-img-3.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-12-img-3.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-74-img-1.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-33-img-2.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-94-img-1.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-1-img-1.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-47-img-2.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-91-img-2.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-9-img-3.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-80-img-3.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-74-img-2.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-67-img-2.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-71-img-3.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-28-img-2.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-1-img-2.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-63-img-2.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-42-img-1.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-3-img-2.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-80-img-3.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-31-img-3.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-1-img-1.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-47-img-1.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-77-img-1.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-71-img-2.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-51-img-3.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-51-img-3.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-56-img-2.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-61-img-3.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-80-img-3.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-21-img-2.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-58-img-2.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-55-img-1.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-8-img-1.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-31-img-2.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-5-img-2.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-81-img-3.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-30-img-3.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-36-img-2.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-44-img-1.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-41-img-1.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-50-img-2.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-45-img-3.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-5-img-3.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-136-img-2.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-46-img-1.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-24-img-1.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-118-img-3.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-42-img-2.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-72-img-1.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-71-img-3.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-13-img-3.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-10-img-2.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-27-img-1.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-100-img-2.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-134-img-3.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-109-img-3.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-52-img-1.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-47-img-2.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-31-img-3.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-40-img-3.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-99-img-1.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-50-img-2.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-113-img-2.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-38-img-1.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-20-img-3.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-36-img-2.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-137-img-1.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-113-img-1.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-8-img-1.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-112-img-3.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-96-img-2.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-52-img-2.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-131-img-1.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-138-img-3.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-26-img-3.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-42-img-1.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-18-img-1.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-76-img-1.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-62-img-2.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-63-img-2.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-58-img-2.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-67-img-2.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-93-img-2.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-3-img-1.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-16-img-1.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-90-img-2.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-59-img-2.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-17-img-3.jpg",
+        "label": 3
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-50-img-2.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-63-img-1.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-47-img-2.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-125-img-2.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-19-img-1.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-64-img-3.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-110-img-1.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-6-img-3.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-113-img-1.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill\\BG-1-img-2.jpg",
+        "label": 0
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Healthy\\Healthy-128-img-3.jpg",
+        "label": 2
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-17-img-1.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\Black_Gill_WSSV\\WSSV_BG-59-img-1.jpg",
+        "label": 1
+    },
+    {
+        "path": "data\\datasets\\shrimp_disease\\WSSV\\WSSV-35-img-3.jpg",
+        "label": 3
+    }
+]
