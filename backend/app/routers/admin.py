@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-from ..database import get_db_connection
+from ..database_postgres import get_db_connection
 from .auth import get_current_admin, record_admin_action
 
 
@@ -55,8 +55,8 @@ def get_period_start(period: str):
 
 def get_table_count(cursor, table):
     # Table names are fixed internally, never supplied by the client.
-    cursor.execute(f"SELECT COUNT(*) FROM {table}")
-    return cursor.fetchone()[0]
+    cursor.execute(f"SELECT COUNT(*) AS total FROM {table}")
+    return cursor.fetchone()["total"]
 
 
 # ==========================================
@@ -74,31 +74,31 @@ def get_admin_dashboard(
 
         # Farmer accounts
         cursor.execute("""
-            SELECT COUNT(*)
+            SELECT COUNT(*) AS total
             FROM users
             WHERE role = 'farmer'
         """)
-        total_farmers = cursor.fetchone()[0]
+        total_farmers = cursor.fetchone()["total"]
 
         # Active farmers
         cursor.execute("""
-            SELECT COUNT(*)
+            SELECT COUNT(*) AS total
             FROM users
             WHERE role = 'farmer'
-            AND is_active = 1
+            AND is_active = TRUE
         """)
-        active_farmers = cursor.fetchone()[0]
+        active_farmers = cursor.fetchone()["total"]
 
         # Inactive farmers
         inactive_farmers = total_farmers - active_farmers
 
         # Admin accounts
         cursor.execute("""
-            SELECT COUNT(*)
+            SELECT COUNT(*) AS total
             FROM users
             WHERE role = 'admin'
         """)
-        total_admins = cursor.fetchone()[0]
+        total_admins = cursor.fetchone()["total"]
 
         # Total ponds
         total_ponds = get_table_count(cursor, "ponds")
@@ -173,13 +173,13 @@ def get_admin_dashboard(
         ).isoformat()
 
         cursor.execute("""
-            SELECT COUNT(*)
+            SELECT COUNT(*) AS total
             FROM users
             WHERE role = 'farmer'
-            AND created_at >= ?
+            AND created_at >= %s
         """, (start_date,))
 
-        new_farmers_30_days = cursor.fetchone()[0]
+        new_farmers_30_days = cursor.fetchone()["total"]
 
         return {
             "status": "success",
@@ -234,10 +234,10 @@ def get_all_farmers(
 
             conditions.append("""
                 (
-                    u.full_name LIKE ?
-                    OR u.email LIKE ?
-                    OR u.farm_name LIKE ?
-                    OR u.farm_location LIKE ?
+                    u.full_name ILIKE %s
+                    OR u.email ILIKE %s
+                    OR u.farm_name ILIKE %s
+                    OR u.farm_location ILIKE %s
                 )
             """)
 
@@ -249,23 +249,23 @@ def get_all_farmers(
             ])
 
         if account_status == "active":
-            conditions.append("u.is_active = 1")
+            conditions.append("u.is_active = TRUE")
 
         elif account_status == "inactive":
-            conditions.append("u.is_active = 0")
+            conditions.append("u.is_active = FALSE")
 
         where_clause = " AND ".join(conditions)
 
         cursor.execute(
             f"""
-            SELECT COUNT(*)
+            SELECT COUNT(*) AS total
             FROM users u
             WHERE {where_clause}
             """,
             params
         )
 
-        total = cursor.fetchone()[0]
+        total = cursor.fetchone()["total"]
 
         offset = (page - 1) * page_size
 
@@ -306,7 +306,7 @@ def get_all_farmers(
 
             ORDER BY u.id DESC
 
-            LIMIT ? OFFSET ?
+            LIMIT %s OFFSET %s
             """,
             params + [page_size, offset]
         )
@@ -358,7 +358,7 @@ def get_farmer_details(
                 last_login,
                 created_at
             FROM users
-            WHERE id = ?
+            WHERE id = %s
             AND role = 'farmer'
         """, (farmer_id,))
 
@@ -375,7 +375,7 @@ def get_farmer_details(
         cursor.execute("""
             SELECT *
             FROM ponds
-            WHERE user_id = ?
+            WHERE user_id = %s
             ORDER BY id DESC
         """, (farmer_id,))
 
@@ -396,7 +396,7 @@ def get_farmer_details(
                 risk_level,
                 created_at
             FROM water_quality_analyses
-            WHERE user_id = ?
+            WHERE user_id = %s
             ORDER BY id DESC
             LIMIT 10
         """, (farmer_id,))
@@ -414,7 +414,7 @@ def get_farmer_details(
                 guidance,
                 created_at
             FROM disease_detections
-            WHERE user_id = ?
+            WHERE user_id = %s
             ORDER BY id DESC
             LIMIT 10
         """, (farmer_id,))
@@ -462,7 +462,7 @@ def update_farmer_status(
         cursor.execute("""
             SELECT id, full_name, email, is_active
             FROM users
-            WHERE id = ?
+            WHERE id = %s
             AND role = 'farmer'
         """, (farmer_id,))
 
@@ -476,11 +476,11 @@ def update_farmer_status(
 
         cursor.execute("""
             UPDATE users
-            SET is_active = ?
-            WHERE id = ?
+            SET is_active = %s
+            WHERE id = %s
             AND role = 'farmer'
         """, (
-            1 if payload.is_active else 0,
+            payload.is_active,
             farmer_id
         ))
 
@@ -544,7 +544,7 @@ def get_platform_analytics(
                 COUNT(*) AS total
             FROM users
             WHERE role = 'farmer'
-            AND created_at >= ?
+            AND created_at >= %s
             GROUP BY DATE(created_at)
             ORDER BY date ASC
         """, (start_date,))
@@ -559,7 +559,7 @@ def get_platform_analytics(
                 DATE(created_at) AS date,
                 COUNT(*) AS total
             FROM water_quality_analyses
-            WHERE created_at >= ?
+            WHERE created_at >= %s
             GROUP BY DATE(created_at)
             ORDER BY date ASC
         """, (start_date,))
@@ -574,7 +574,7 @@ def get_platform_analytics(
                 DATE(created_at) AS date,
                 COUNT(*) AS total
             FROM disease_detections
-            WHERE created_at >= ?
+            WHERE created_at >= %s
             GROUP BY DATE(created_at)
             ORDER BY date ASC
         """, (start_date,))
@@ -589,7 +589,7 @@ def get_platform_analytics(
                 overall_status,
                 COUNT(*) AS total
             FROM water_quality_analyses
-            WHERE created_at >= ?
+            WHERE created_at >= %s
             GROUP BY overall_status
         """, (start_date,))
 
@@ -604,7 +604,7 @@ def get_platform_analytics(
                 predicted_condition,
                 COUNT(*) AS total
             FROM disease_detections
-            WHERE created_at >= ?
+            WHERE created_at >= %s
             GROUP BY predicted_condition
             ORDER BY total DESC
         """, (start_date,))
@@ -620,7 +620,7 @@ def get_platform_analytics(
                 overall_status,
                 COUNT(*) AS total
             FROM water_quality_analyses
-            WHERE created_at >= ?
+            WHERE created_at >= %s
             AND overall_status IN ('Needs Attention', 'Critical')
             GROUP BY overall_status
         """, (start_date,))
@@ -662,11 +662,11 @@ def get_admin_activity(
         cursor = conn.cursor()
 
         cursor.execute("""
-            SELECT COUNT(*)
+            SELECT COUNT(*) AS total
             FROM admin_audit_logs
         """)
 
-        total = cursor.fetchone()[0]
+        total = cursor.fetchone()["total"]
 
         offset = (page - 1) * page_size
 
@@ -691,7 +691,7 @@ def get_admin_activity(
 
             ORDER BY logs.id DESC
 
-            LIMIT ? OFFSET ?
+            LIMIT %s OFFSET %s
         """, (page_size, offset))
 
         activities = [
@@ -825,6 +825,7 @@ def export_farmer_report(
 
     finally:
         conn.close()
+
 
 # ==========================================
 # 8. CSV WATER QUALITY REPORT
@@ -1013,31 +1014,31 @@ def export_overview_report(
 
         # Farmer accounts
         cursor.execute("""
-            SELECT COUNT(*)
+            SELECT COUNT(*) AS total
             FROM users
             WHERE role = 'farmer'
         """)
-        total_farmers = cursor.fetchone()[0]
+        total_farmers = cursor.fetchone()["total"]
 
         # Active farmers
         cursor.execute("""
-            SELECT COUNT(*)
+            SELECT COUNT(*) AS total
             FROM users
             WHERE role = 'farmer'
-            AND is_active = 1
+            AND is_active = TRUE
         """)
-        active_farmers = cursor.fetchone()[0]
+        active_farmers = cursor.fetchone()["total"]
 
         # Inactive farmers
         inactive_farmers = total_farmers - active_farmers
 
         # Admin accounts
         cursor.execute("""
-            SELECT COUNT(*)
+            SELECT COUNT(*) AS total
             FROM users
             WHERE role = 'admin'
         """)
-        total_admins = cursor.fetchone()[0]
+        total_admins = cursor.fetchone()["total"]
 
         # Ponds
         total_ponds = get_table_count(cursor, "ponds")

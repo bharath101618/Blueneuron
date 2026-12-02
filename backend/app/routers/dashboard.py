@@ -1,7 +1,9 @@
 
 from fastapi import APIRouter, Depends
-from ..database import get_db_connection
+
+from ..database_postgres import get_db_connection
 from .auth import get_current_user
+
 
 router = APIRouter(
     prefix="/api",
@@ -36,14 +38,14 @@ def get_dashboard_summary(
 
         cursor.execute(
             """
-            SELECT COUNT(*)
+            SELECT COUNT(*) AS total
             FROM ponds
-            WHERE user_id = ?
+            WHERE user_id = %s
             """,
             (user_id,)
         )
 
-        total_ponds = cursor.fetchone()[0]
+        total_ponds = cursor.fetchone()["total"]
 
         # ==========================================
         # 2. CURRENT FARMER'S PONDS
@@ -64,7 +66,7 @@ def get_dashboard_summary(
                 status,
                 created_at
             FROM ponds
-            WHERE user_id = ?
+            WHERE user_id = %s
             ORDER BY id DESC
             """,
             (user_id,)
@@ -81,14 +83,14 @@ def get_dashboard_summary(
 
         cursor.execute(
             """
-            SELECT COUNT(*)
+            SELECT COUNT(*) AS total
             FROM water_quality_analyses
-            WHERE user_id = ?
+            WHERE user_id = %s
             """,
             (user_id,)
         )
 
-        total_water_analyses = cursor.fetchone()[0]
+        total_water_analyses = cursor.fetchone()["total"]
 
         # ==========================================
         # 4. RECENT WATER QUALITY ANALYSES
@@ -115,7 +117,7 @@ def get_dashboard_summary(
                 warning_count,
                 created_at
             FROM water_quality_analyses
-            WHERE user_id = ?
+            WHERE user_id = %s
             ORDER BY id DESC
             LIMIT 5
             """,
@@ -133,14 +135,14 @@ def get_dashboard_summary(
 
         cursor.execute(
             """
-            SELECT COUNT(*)
+            SELECT COUNT(*) AS total
             FROM disease_detections
-            WHERE user_id = ?
+            WHERE user_id = %s
             """,
             (user_id,)
         )
 
-        total_disease_detections = cursor.fetchone()[0]
+        total_disease_detections = cursor.fetchone()["total"]
 
         # ==========================================
         # 6. RECENT DISEASE DETECTIONS
@@ -150,7 +152,7 @@ def get_dashboard_summary(
             """
             SELECT *
             FROM disease_detections
-            WHERE user_id = ?
+            WHERE user_id = %s
             ORDER BY id DESC
             LIMIT 5
             """,
@@ -172,7 +174,7 @@ def get_dashboard_summary(
                 overall_status,
                 COUNT(*) AS total
             FROM water_quality_analyses
-            WHERE user_id = ?
+            WHERE user_id = %s
             GROUP BY overall_status
             """,
             (user_id,)

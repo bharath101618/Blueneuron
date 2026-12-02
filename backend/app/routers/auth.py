@@ -1,7 +1,6 @@
-
 import os
 import re
-import sqlite3
+import psycopg
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -13,7 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 
-from ..database import get_db_connection
+from ..database_postgres import get_db_connection
 
 
 # ==========================================
@@ -60,17 +59,14 @@ class RegisterRequest(BaseModel):
     email: str
     full_name: str = Field(min_length=2, max_length=100)
     password: str = Field(min_length=8, max_length=128)
-
     farm_name: Optional[str] = Field(
         default="My Shrimp Farm",
         max_length=150
     )
-
     farm_location: Optional[str] = Field(
         default=None,
         max_length=200
     )
-
     pond_count: int = Field(default=4, ge=1, le=100)
 
 
@@ -84,7 +80,6 @@ class ProfileUpdateRequest(BaseModel):
     farm_name: Optional[str] = Field(default=None, max_length=150)
     farm_location: Optional[str] = Field(default=None, max_length=200)
     pond_count: int = Field(ge=1, le=100)
-
 
 
 class AdminProfileUpdateRequest(BaseModel):
@@ -103,23 +98,14 @@ class ForgotPasswordRequest(BaseModel):
 
 class PondCreateRequest(BaseModel):
     name: str = Field(min_length=2, max_length=100)
-
-    location: Optional[str] = Field(
-        default=None,
-        max_length=200
-    )
-
+    location: Optional[str] = Field(default=None, max_length=200)
     area_sqm: float = Field(default=2500, gt=0, le=1000000)
-
     species: str = Field(
         default="Pacific White Shrimp (L. vannamei)",
         max_length=150
     )
-
     doc: int = Field(default=0, ge=0, le=365)
-
     population: int = Field(default=120000, ge=0)
-
     density_per_sqm: float = Field(default=48.0, gt=0, le=10000)
 
 
@@ -146,7 +132,6 @@ def validate_email(email: str) -> str:
 
 
 def get_user_by_id(user_id: int):
-
     conn = get_db_connection()
 
     try:
@@ -166,7 +151,7 @@ def get_user_by_id(user_id: int):
                 last_login,
                 created_at
             FROM users
-            WHERE id = ?
+            WHERE id = %s
             """,
             (user_id,)
         )
@@ -178,14 +163,13 @@ def get_user_by_id(user_id: int):
 
 
 def get_user_by_email(email: str):
-
     conn = get_db_connection()
 
     try:
         cursor = conn.cursor()
 
         cursor.execute(
-            "SELECT * FROM users WHERE email = ?",
+            "SELECT * FROM users WHERE email = %s",
             (email,)
         )
 
@@ -196,7 +180,6 @@ def get_user_by_email(email: str):
 
 
 def serialize_user(user):
-
     if user is None:
         return None
 
@@ -215,7 +198,6 @@ def serialize_user(user):
 
 
 def update_last_login(user_id: int):
-
     now = datetime.now(timezone.utc).isoformat()
 
     conn = get_db_connection()
@@ -226,8 +208,8 @@ def update_last_login(user_id: int):
         cursor.execute(
             """
             UPDATE users
-            SET last_login = ?
-            WHERE id = ?
+            SET last_login = %s
+            WHERE id = %s
             """,
             (now, user_id)
         )
@@ -244,10 +226,6 @@ def record_admin_action(
     target_user_id: Optional[int] = None,
     details: Optional[str] = None
 ):
-    """
-    Records administrative activity.
-    """
-
     conn = get_db_connection()
 
     try:
@@ -262,7 +240,7 @@ def record_admin_action(
                 details,
                 created_at
             )
-            VALUES (?, ?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s, %s)
             """,
             (
                 admin_id,
@@ -280,7 +258,6 @@ def record_admin_action(
 
 
 def verify_password(plain_password: str, password_hash: str) -> bool:
-
     try:
         return password_hasher.verify(
             plain_password,
@@ -295,7 +272,6 @@ def verify_password(plain_password: str, password_hash: str) -> bool:
 # ==========================================
 
 def create_access_token(user_id: int):
-
     now = datetime.now(timezone.utc)
 
     payload = {
@@ -321,7 +297,6 @@ def get_authenticated_user(
     credentials: Optional[HTTPAuthorizationCredentials] =
         Depends(security)
 ):
-
     if credentials is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -380,11 +355,6 @@ def get_authenticated_user(
 def get_current_user(
     current_user=Depends(get_authenticated_user)
 ):
-    """
-    Allows only active farmer accounts.
-    Existing farmer routers can continue using this dependency.
-    """
-
     if current_user["role"] != "farmer":
         raise HTTPException(
             status_code=403,
@@ -401,11 +371,6 @@ def get_current_user(
 def get_current_admin(
     current_user=Depends(get_authenticated_user)
 ):
-    """
-    Allows only active admin accounts.
-    Use this dependency on all admin-only endpoints.
-    """
-
     if current_user["role"] != "admin":
         raise HTTPException(
             status_code=403,
@@ -421,7 +386,6 @@ def get_current_admin(
 
 @router.post("/auth/register", status_code=201)
 def register(payload: RegisterRequest):
-
     email = validate_email(payload.email)
 
     if not payload.password.strip():
@@ -437,9 +401,6 @@ def register(payload: RegisterRequest):
     try:
         cursor = conn.cursor()
 
-        # Role is deliberately not accepted from the client.
-        # Database default assigns every new registration as farmer.
-
         cursor.execute(
             """
             INSERT INTO users (
@@ -451,7 +412,8 @@ def register(payload: RegisterRequest):
                 password_hash,
                 created_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            RETURNING id
             """,
             (
                 email,
@@ -464,13 +426,13 @@ def register(payload: RegisterRequest):
             )
         )
 
-        user_id = cursor.lastrowid
+        user_id = cursor.fetchone()["id"]
         conn.commit()
 
-    except sqlite3.IntegrityError as error:
+    except psycopg.IntegrityError as error:
         conn.rollback()
 
-        if "UNIQUE constraint failed" in str(error):
+        if error.sqlstate == "23505":
             raise HTTPException(
                 status_code=409,
                 detail="An account with this email already exists."
@@ -502,7 +464,6 @@ def register(payload: RegisterRequest):
 
 @router.post("/auth/login")
 def login(payload: LoginRequest):
-
     email = validate_email(payload.email)
     user = get_user_by_email(email)
 
@@ -553,7 +514,6 @@ def login(payload: LoginRequest):
 
 @router.post("/admin/login")
 def admin_login(payload: LoginRequest):
-
     email = validate_email(payload.email)
     user = get_user_by_email(email)
 
@@ -612,7 +572,6 @@ def admin_login(payload: LoginRequest):
 def get_profile(
     current_user=Depends(get_current_user)
 ):
-
     return serialize_user(current_user)
 
 
@@ -625,7 +584,6 @@ def update_profile(
     payload: ProfileUpdateRequest,
     current_user=Depends(get_current_user)
 ):
-
     conn = get_db_connection()
 
     try:
@@ -635,11 +593,11 @@ def update_profile(
             """
             UPDATE users
             SET
-                full_name = ?,
-                farm_name = ?,
-                farm_location = ?,
-                pond_count = ?
-            WHERE id = ?
+                full_name = %s,
+                farm_name = %s,
+                farm_location = %s,
+                pond_count = %s
+            WHERE id = %s
             """,
             (
                 payload.full_name.strip(),
@@ -670,11 +628,7 @@ def update_profile(
 
 @router.post("/auth/forgot-password")
 def forgot_password(payload: ForgotPasswordRequest):
-
     validate_email(payload.email)
-
-    # Actual password reset requires a configured
-    # email provider and a secure reset-token workflow.
 
     return {
         "status": "success",
@@ -693,7 +647,6 @@ def forgot_password(payload: ForgotPasswordRequest):
 def get_ponds(
     current_user=Depends(get_current_user)
 ):
-
     conn = get_db_connection()
 
     try:
@@ -714,7 +667,7 @@ def get_ponds(
                 status,
                 created_at
             FROM ponds
-            WHERE user_id = ?
+            WHERE user_id = %s
             ORDER BY id ASC
             """,
             (current_user["id"],)
@@ -741,18 +694,16 @@ def create_pond(
     payload: PondCreateRequest,
     current_user=Depends(get_current_user)
 ):
-
     conn = get_db_connection()
 
     try:
         cursor = conn.cursor()
 
-        # Check the farmer's configured pond limit.
         cursor.execute(
             """
             SELECT COUNT(*) AS total
             FROM ponds
-            WHERE user_id = ?
+            WHERE user_id = %s
             """,
             (current_user["id"],)
         )
@@ -783,7 +734,8 @@ def create_pond(
                 status,
                 created_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            RETURNING id
             """,
             (
                 current_user["id"],
@@ -799,14 +751,14 @@ def create_pond(
             )
         )
 
-        pond_id = cursor.lastrowid
+        pond_id = cursor.fetchone()["id"]
         conn.commit()
 
         cursor.execute(
             """
             SELECT *
             FROM ponds
-            WHERE id = ? AND user_id = ?
+            WHERE id = %s AND user_id = %s
             """,
             (pond_id, current_user["id"])
         )
@@ -823,7 +775,7 @@ def create_pond(
         conn.rollback()
         raise
 
-    except sqlite3.IntegrityError:
+    except psycopg.IntegrityError:
         conn.rollback()
 
         raise HTTPException(
@@ -833,8 +785,6 @@ def create_pond(
 
     finally:
         conn.close()
-
-
 
 
 # ==========================================
@@ -880,10 +830,11 @@ def update_admin_profile(
 
     try:
         cursor = conn.cursor()
+
         cursor.execute(
             """
             SELECT id FROM users
-            WHERE email = ? AND id != ?
+            WHERE email = %s AND id != %s
             """,
             (email, current_admin["id"])
         )
@@ -897,8 +848,8 @@ def update_admin_profile(
         cursor.execute(
             """
             UPDATE users
-            SET full_name = ?, email = ?
-            WHERE id = ? AND role = 'admin'
+            SET full_name = %s, email = %s
+            WHERE id = %s AND role = 'admin'
             """,
             (full_name, email, current_admin["id"])
         )
@@ -911,15 +862,18 @@ def update_admin_profile(
 
         conn.commit()
 
-    except sqlite3.IntegrityError:
+    except psycopg.IntegrityError:
         conn.rollback()
+
         raise HTTPException(
             status_code=409,
             detail="This email address is already in use."
         )
+
     except HTTPException:
         conn.rollback()
         raise
+
     finally:
         conn.close()
 
@@ -964,14 +918,16 @@ def change_admin_password(
 
     try:
         cursor = conn.cursor()
+
         cursor.execute(
             """
             SELECT password_hash
             FROM users
-            WHERE id = ? AND role = 'admin'
+            WHERE id = %s AND role = 'admin'
             """,
             (current_admin["id"],)
         )
+
         admin_record = cursor.fetchone()
 
         if admin_record is None:
@@ -994,8 +950,8 @@ def change_admin_password(
         cursor.execute(
             """
             UPDATE users
-            SET password_hash = ?
-            WHERE id = ? AND role = 'admin'
+            SET password_hash = %s
+            WHERE id = %s AND role = 'admin'
             """,
             (new_hash, current_admin["id"])
         )
@@ -1011,6 +967,7 @@ def change_admin_password(
     except HTTPException:
         conn.rollback()
         raise
+
     finally:
         conn.close()
 

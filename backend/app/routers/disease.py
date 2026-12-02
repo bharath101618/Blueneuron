@@ -3,7 +3,9 @@ import os
 import uuid
 
 from io import BytesIO
-from datetime import datetime
+from datetime import datetime, timezone
+
+import psycopg
 
 from fastapi import (
     APIRouter,
@@ -16,7 +18,7 @@ from fastapi import (
 
 from PIL import Image, UnidentifiedImageError
 
-from ..database import get_db_connection
+from ..database_postgres import get_db_connection
 from ..ml.disease_classifier import disease_classifier_instance
 from .auth import get_current_user
 
@@ -145,7 +147,7 @@ async def detect_disease(
             """
             SELECT id, name
             FROM ponds
-            WHERE id = ? AND user_id = ?
+            WHERE id = %s AND user_id = %s
             """,
             (pond_id, user_id)
         )
@@ -204,11 +206,8 @@ async def detect_disease(
     # ======================================
 
     predicted_condition = result.get("predicted_condition")
-
     confidence = result.get("confidence")
-
     class_scores = result.get("class_scores", {})
-
     guidance = result.get("guidance", [])
 
     disclaimer = result.get(
@@ -285,8 +284,6 @@ async def detect_disease(
         # Normalize image to RGB before saving.
         image = image.convert("RGB")
 
-        # Use the correct Pillow format name.
-        # JPEG must be saved as JPEG, not JPG.
         image.save(
             save_path,
             format=PIL_FORMATS[image_format]
@@ -304,7 +301,7 @@ async def detect_disease(
         )
 
     # ======================================
-    # 6. SAVE DETECTION IN DATABASE
+    # 6. SAVE DETECTION IN POSTGRESQL
     # ======================================
 
     conn = get_db_connection()
@@ -312,7 +309,7 @@ async def detect_disease(
     try:
         cursor = conn.cursor()
 
-        created_at = datetime.now().isoformat()
+        created_at = datetime.now(timezone.utc).isoformat()
 
         cursor.execute(
             """
@@ -328,7 +325,8 @@ async def detect_disease(
                 is_demo,
                 created_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            RETURNING id
             """,
             (
                 user_id,
@@ -341,16 +339,16 @@ async def detect_disease(
                 "\n".join(
                     str(item) for item in guidance
                 ),
-                int(is_demo),
+                is_demo,
                 created_at
             )
         )
 
-        analysis_id = cursor.lastrowid
+        analysis_id = cursor.fetchone()["id"]
 
         conn.commit()
 
-    except Exception as exc:
+    except psycopg.Error as exc:
         conn.rollback()
 
         if os.path.exists(save_path):
@@ -366,6 +364,14 @@ async def detect_disease(
             detail="Unable to save disease detection result."
         )
 
+    except Exception:
+        conn.rollback()
+
+        if os.path.exists(save_path):
+            os.remove(save_path)
+
+        raise
+
     finally:
         conn.close()
 
@@ -375,34 +381,22 @@ async def detect_disease(
 
     return {
         "id": analysis_id,
-
         "pond_id": pond_id,
-
         "pond_name": pond_name,
-
         "predicted_condition": predicted_condition,
-
         "confidence": confidence,
-
         "class_scores": validated_scores,
-
         "guidance": guidance,
-
         "disclaimer": disclaimer,
-
         "image_url": image_url,
-
         "is_demo": is_demo,
-
         "status_label": result.get(
             "status_label",
             "EXPERIMENTAL AI SCREENING"
         ),
-
         "model_status": result.get(
             "model_status",
             "Trained Model Connected"
         ),
-
         "created_at": created_at
     }

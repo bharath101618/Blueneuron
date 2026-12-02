@@ -6,7 +6,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
-from .database import init_db
+# Use PostgreSQL database
+from .database_postgres import init_db
+
 from .routers import pond, disease, history, dashboard, auth, admin
 
 
@@ -52,6 +54,23 @@ FRONTEND_ORIGINS = [
     "http://127.0.0.1:5173",
 ]
 
+# Add deployed frontend URL through Vercel environment variables.
+configured_origins = os.getenv("FRONTEND_ORIGINS", "")
+frontend_url = os.getenv("FRONTEND_URL", "")
+
+if frontend_url:
+    FRONTEND_ORIGINS.append(frontend_url.strip().rstrip("/"))
+
+if configured_origins:
+    FRONTEND_ORIGINS.extend(
+        origin.strip().rstrip("/")
+        for origin in configured_origins.split(",")
+        if origin.strip()
+    )
+
+# Remove duplicate origins
+FRONTEND_ORIGINS = list(set(FRONTEND_ORIGINS))
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=FRONTEND_ORIGINS,
@@ -81,8 +100,6 @@ app.include_router(pond.router)
 app.include_router(disease.router)
 app.include_router(history.router)
 app.include_router(dashboard.router)
-
-# Admin authentication, dashboard, analytics and management.
 app.include_router(admin.router)
 
 
@@ -93,11 +110,11 @@ app.include_router(admin.router)
 @app.on_event("startup")
 def startup_event():
 
-    print("[Startup] Initializing BlueNeuron database...")
+    print("[Startup] Initializing BlueNeuron PostgreSQL database...")
 
     init_db()
 
-    print("[Startup] Database initialized.")
+    print("[Startup] PostgreSQL database initialized.")
 
     print("[Features] Farmer Authentication")
     print("[Features] Admin Authentication")
@@ -113,7 +130,7 @@ def startup_event():
     print("[Features] Admin Activity Logs")
     print("[Features] CSV Reports")
 
-    print("[Startup] BlueNeuron backend is operational.")
+    print("[Startup] BlueNeuron backend startup completed.")
 
 
 # ==========================================
@@ -182,7 +199,6 @@ if os.path.isdir(FRONTEND_DIST):
             os.path.join(FRONTEND_DIST, full_path)
         )
 
-        # Prevent requests from escaping the frontend directory.
         if (
             os.path.commonpath([FRONTEND_DIST, requested_path])
             == os.path.abspath(FRONTEND_DIST)

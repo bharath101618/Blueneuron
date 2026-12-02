@@ -1,12 +1,12 @@
 
 import json
-import sqlite3
+import psycopg
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from ..database import get_db_connection
+from ..database_postgres import get_db_connection
 from ..ml.water_quality_analyzer import analyze_water_quality
 from .auth import get_current_user
 
@@ -66,12 +66,11 @@ async def analyze_pond(
     try:
 
         # =================================================
-        # 1. CONNECT TO DATABASE
+        # 1. CONNECT TO POSTGRESQL DATABASE
         # =================================================
 
         conn = get_db_connection()
         cursor = conn.cursor()
-
 
         # =================================================
         # 2. VERIFY POND OWNERSHIP
@@ -81,7 +80,7 @@ async def analyze_pond(
             """
             SELECT id, user_id, name
             FROM ponds
-            WHERE id = ? AND user_id = ?
+            WHERE id = %s AND user_id = %s
             """,
             (
                 request.pond_id,
@@ -99,66 +98,45 @@ async def analyze_pond(
 
         pond_name = pond["name"]
 
-
         # =================================================
         # 3. COLLECT FIVE MEASUREMENTS
         # =================================================
 
         measurements = {
-
             "dissolved_oxygen": request.dissolved_oxygen,
-
             "ph": request.ph,
-
             "temperature": request.temperature,
-
             "salinity": request.salinity,
-
             "hardness": request.hardness
-
         }
-
 
         # =================================================
         # 4. RUN WATER QUALITY ANALYZER
         # =================================================
 
         try:
-
             analysis = analyze_water_quality(measurements)
 
         except ValueError as error:
-
             raise HTTPException(
                 status_code=400,
                 detail=str(error)
             )
-
 
         # =================================================
         # 5. EXTRACT ANALYSIS RESULTS
         # =================================================
 
         overall_status = analysis["overall_status"]
-
         risk_level = analysis["risk_level"]
-
         status_label = analysis["status_label"]
-
         summary = analysis["summary"]
-
         optimal_count = analysis["optimal_count"]
-
         warning_count = analysis["warning_count"]
-
         critical_count = analysis["critical_count"]
-
         parameter_results = analysis["parameter_results"]
-
         recommendations = analysis["recommendations"]
-
         ml_prediction = analysis.get("ml_prediction")
-
 
         if not isinstance(parameter_results, dict):
             raise HTTPException(
@@ -172,17 +150,25 @@ async def analyze_pond(
                 detail="Invalid recommendations returned by analyzer."
             )
 
-
         # =================================================
-        # 6. CHECK DATABASE COMPATIBILITY
+        # 6. CHECK POSTGRESQL DATABASE COMPATIBILITY
         # =================================================
 
         cursor.execute(
-            "PRAGMA table_info(water_quality_analyses)"
+            """
+            SELECT
+                column_name,
+                is_nullable,
+                column_default
+            FROM information_schema.columns
+            WHERE table_schema = current_schema()
+              AND table_name = %s
+            """,
+            ("water_quality_analyses",)
         )
 
         table_columns = {
-            row["name"]: row
+            row["column_name"]: row
             for row in cursor.fetchall()
         }
 
@@ -191,7 +177,6 @@ async def analyze_pond(
                 status_code=500,
                 detail="Water quality analysis database table was not found."
             )
-
 
         # Ammonia and these older parameters are no longer
         # collected by the farmer form.
@@ -216,7 +201,10 @@ async def analyze_pond(
                     )
                 )
 
-            if column["notnull"] and column["dflt_value"] is None:
+            if (
+                column["is_nullable"] == "NO"
+                and column["column_default"] is None
+            ):
                 raise HTTPException(
                     status_code=500,
                     detail=(
@@ -224,7 +212,6 @@ async def analyze_pond(
                         "allow NULL. A database migration is required."
                     )
                 )
-
 
         # Hardness is now an active measurement.
 
@@ -236,7 +223,6 @@ async def analyze_pond(
                 detail="Database column 'hardness' is missing."
             )
 
-
         # =================================================
         # 7. STORE RESULTS IN HISTORY JSON
         # =================================================
@@ -244,11 +230,8 @@ async def analyze_pond(
         stored_parameter_results = dict(parameter_results)
 
         stored_parameter_results["_ml_prediction"] = ml_prediction
-
         stored_parameter_results["_assessment_summary"] = summary
-
         stored_parameter_results["_status_label"] = status_label
-
 
         # =================================================
         # 8. SAVE ANALYSIS
@@ -280,53 +263,35 @@ async def analyze_pond(
                 created_at
             )
             VALUES (
-                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                ?, ?, ?, ?, ?, ?, ?, ?, ?
+                %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                %s, %s, %s, %s, %s, %s, %s, %s, %s
             )
+            RETURNING id
             """,
             (
                 current_user["id"],
-
                 request.pond_id,
-
                 pond_name,
-
                 request.ph,
-
                 request.temperature,
-
                 request.dissolved_oxygen,
-
-                None,  # Ammonia is no longer collected
-
-                None,  # Nitrite is no longer collected
-
-                None,  # Nitrate is no longer collected
-
+                None,
+                None,
+                None,
                 request.salinity,
-
-                None,  # Alkalinity is no longer collected
-
+                None,
                 request.hardness,
-
                 overall_status,
-
                 risk_level,
-
                 critical_count,
-
                 warning_count,
-
                 json.dumps(stored_parameter_results),
-
                 json.dumps(recommendations),
-
                 created_at
             )
         )
 
-        analysis_id = cursor.lastrowid
-
+        analysis_id = cursor.fetchone()["id"]
 
         # =================================================
         # 9. UPDATE POND STATUS
@@ -335,8 +300,8 @@ async def analyze_pond(
         cursor.execute(
             """
             UPDATE ponds
-            SET status = ?
-            WHERE id = ? AND user_id = ?
+            SET status = %s
+            WHERE id = %s AND user_id = %s
             """,
             (
                 overall_status,
@@ -345,64 +310,37 @@ async def analyze_pond(
             )
         )
 
-
         # =================================================
         # 10. COMMIT DATABASE
         # =================================================
 
         conn.commit()
 
-
         # =================================================
         # 11. RETURN FARMER-FRIENDLY RESULTS
         # =================================================
 
         return {
-
             "success": True,
-
             "id": analysis_id,
-
             "pond_id": request.pond_id,
-
             "pond_name": pond_name,
-
             "measurements": measurements,
-
             "overall_status": overall_status,
-
             "risk_level": risk_level,
-
             "status_label": status_label,
-
             "summary": summary,
-
             "total_parameters": len(measurements),
-
             "optimal_count": optimal_count,
-
             "warning_count": warning_count,
-
             "critical_count": critical_count,
-
             "parameter_results": parameter_results,
-
             "recommendations": recommendations,
-
             "ml_prediction": ml_prediction,
-
-            "assessment_type": analysis.get(
-                "assessment_type"
-            ),
-
-            "analysis_timestamp": analysis.get(
-                "analysis_timestamp"
-            ),
-
+            "assessment_type": analysis.get("assessment_type"),
+            "analysis_timestamp": analysis.get("analysis_timestamp"),
             "created_at": created_at
-
         }
-
 
     except HTTPException:
 
@@ -411,8 +349,7 @@ async def analyze_pond(
 
         raise
 
-
-    except sqlite3.Error as error:
+    except psycopg.Error as error:
 
         if conn:
             conn.rollback()
@@ -425,7 +362,6 @@ async def analyze_pond(
             status_code=500,
             detail="Unable to save water quality analysis."
         )
-
 
     except Exception as error:
 
@@ -443,7 +379,6 @@ async def analyze_pond(
                 "water quality analysis."
             )
         )
-
 
     finally:
 

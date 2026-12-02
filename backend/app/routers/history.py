@@ -3,7 +3,7 @@ import json
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from ..database import get_db_connection
+from ..database_postgres import get_db_connection
 from .auth import get_current_user
 
 
@@ -18,7 +18,7 @@ router = APIRouter(
 # ==========================================
 
 def parse_json(value, default=None):
-    """Safely parse JSON stored in SQLite."""
+    """Safely parse JSON stored in PostgreSQL."""
 
     if default is None:
         default = {}
@@ -86,7 +86,7 @@ def get_analysis_history(
             """
             SELECT *
             FROM water_quality_analyses
-            WHERE user_id = ?
+            WHERE user_id = %s
             ORDER BY id DESC
             """,
             (user_id,)
@@ -133,7 +133,7 @@ def get_analysis_history(
             """
             SELECT *
             FROM disease_detections
-            WHERE user_id = ?
+            WHERE user_id = %s
             ORDER BY id DESC
             """,
             (user_id,)
@@ -227,7 +227,7 @@ def get_analysis_detail(
                 """
                 SELECT *
                 FROM water_quality_analyses
-                WHERE id = ? AND user_id = ?
+                WHERE id = %s AND user_id = %s
                 """,
                 (analysis_id, user_id)
             )
@@ -260,7 +260,7 @@ def get_analysis_detail(
             """
             SELECT *
             FROM disease_detections
-            WHERE id = ? AND user_id = ?
+            WHERE id = %s AND user_id = %s
             """,
             (analysis_id, user_id)
         )
@@ -317,7 +317,7 @@ def delete_analysis(
         cursor.execute(
             f"""
             DELETE FROM {table_name}
-            WHERE id = ? AND user_id = ?
+            WHERE id = %s AND user_id = %s
             """,
             (analysis_id, user_id)
         )
