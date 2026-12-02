@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from 'react';
-
+import { useTranslation } from 'react-i18next';
 import {
   Droplets,
   Activity,
@@ -17,7 +17,6 @@ import {
 
 import { apiClient } from '../services/apiClient';
 
-
 // ======================================================
 // FIVE WATER QUALITY PARAMETERS
 // ======================================================
@@ -25,61 +24,55 @@ import { apiClient } from '../services/apiClient';
 const WATER_FIELDS = [
   {
     key: 'dissolved_oxygen',
-    label: 'Dissolved Oxygen (DO)',
+    translationKey: 'dissolvedOxygen',
     unit: 'mg/L',
     min: 0,
     max: 30,
     step: 0.1,
-    placeholder: 'Example: 5.5',
-    description: 'Oxygen available in pond water',
-    machine: 'Digital DO meter'
+    placeholder: '5.5',
+    machineKey: 'doMeter'
   },
   {
     key: 'ph',
-    label: 'pH',
+    translationKey: 'ph',
     unit: '',
     min: 0,
     max: 14,
     step: 0.1,
-    placeholder: 'Example: 8.0',
-    description: 'Measures water acidity or alkalinity',
-    machine: 'Digital pH meter'
+    placeholder: '8.0',
+    machineKey: 'phMeter'
   },
   {
     key: 'temperature',
-    label: 'Water Temperature',
+    translationKey: 'temperature',
     unit: '°C',
     min: 0,
     max: 50,
     step: 0.1,
-    placeholder: 'Example: 29',
-    description: 'Current pond water temperature',
-    machine: 'Digital water thermometer'
+    placeholder: '29',
+    machineKey: 'thermometer'
   },
   {
     key: 'salinity',
-    label: 'Salinity',
+    translationKey: 'salinity',
     unit: 'ppt',
     min: 0,
     max: 100,
     step: 0.1,
-    placeholder: 'Example: 20',
-    description: 'Salt concentration in pond water',
-    machine: 'Salinity meter or refractometer'
+    placeholder: '20',
+    machineKey: 'salinityMeter'
   },
   {
     key: 'hardness',
-    label: 'Total Water Hardness',
+    translationKey: 'hardness',
     unit: 'mg/L as CaCO₃',
     min: 0,
     max: 10000,
     step: 1,
-    placeholder: 'Example: 1500',
-    description: 'Measures dissolved calcium and magnesium',
-    machine: 'Total hardness test kit'
+    placeholder: '1500',
+    machineKey: 'hardnessKit'
   }
 ];
-
 
 // ======================================================
 // EMPTY FORM VALUES
@@ -88,7 +81,6 @@ const WATER_FIELDS = [
 const EMPTY_VALUES = Object.fromEntries(
   WATER_FIELDS.map((field) => [field.key, ''])
 );
-
 
 // ======================================================
 // HELPER FUNCTIONS
@@ -106,8 +98,7 @@ function parseJsonValue(value, fallback) {
   }
 }
 
-
-function getErrorMessage(error) {
+function getErrorMessage(error, t) {
   const detail =
     error?.response?.data?.detail ??
     error?.detail;
@@ -124,16 +115,15 @@ function getErrorMessage(error) {
 
   return (
     error?.message ||
-    'Something went wrong. Please try again.'
+    t('pondAnalysis.errors.generic')
   );
 }
-
 
 // ======================================================
 // FARMER-FRIENDLY STATUS
 // ======================================================
 
-function getStatusStyle(status) {
+function getStatusStyle(status, t) {
   const normalized = String(status || '').toLowerCase();
 
   if (
@@ -141,8 +131,8 @@ function getStatusStyle(status) {
     normalized === 'high'
   ) {
     return {
-      label: 'Critical',
-      description: 'One or more measurements need prompt attention.',
+      label: t('pondAnalysis.status.critical'),
+      description: t('pondAnalysis.status.criticalDescription'),
       className: 'bg-rose-50 text-rose-700 border-rose-200',
       icon: AlertTriangle
     };
@@ -153,28 +143,27 @@ function getStatusStyle(status) {
     normalized === 'moderate'
   ) {
     return {
-      label: 'Needs Attention',
-      description: 'Some measurements need monitoring.',
+      label: t('pondAnalysis.status.attention'),
+      description: t('pondAnalysis.status.attentionDescription'),
       className: 'bg-amber-50 text-amber-800 border-amber-200',
       icon: AlertTriangle
     };
   }
 
   return {
-    label: 'Good',
-    description: 'All measured parameters are within configured target ranges.',
+    label: t('pondAnalysis.status.good'),
+    description: t('pondAnalysis.status.goodDescription'),
     className: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     icon: CheckCircle2
   };
 }
 
-
 // ======================================================
 // DATE FORMAT
 // ======================================================
 
-function formatDate(value) {
-  if (!value) return 'Not available';
+function formatDate(value, language) {
+  if (!value) return '';
 
   const date = new Date(value);
 
@@ -182,20 +171,23 @@ function formatDate(value) {
     return String(value);
   }
 
-  return date.toLocaleString();
+  try {
+    return date.toLocaleString(language);
+  } catch {
+    return date.toLocaleString();
+  }
 }
-
 
 // ======================================================
 // PARAMETER STATUS
 // ======================================================
 
-function getParameterStatus(status) {
+function getParameterStatus(status, t) {
   const normalized = String(status || '').toLowerCase();
 
   if (normalized === 'critical') {
     return {
-      label: 'Critical',
+      label: t('pondAnalysis.status.critical'),
       className: 'bg-rose-50 text-rose-700 border-rose-200',
       icon: AlertTriangle
     };
@@ -203,19 +195,18 @@ function getParameterStatus(status) {
 
   if (normalized === 'warning') {
     return {
-      label: 'Needs Attention',
+      label: t('pondAnalysis.status.attention'),
       className: 'bg-amber-50 text-amber-800 border-amber-200',
       icon: AlertTriangle
     };
   }
 
   return {
-    label: 'Good',
+    label: t('pondAnalysis.status.good'),
     className: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     icon: CheckCircle2
   };
 }
-
 
 // ======================================================
 // MAIN COMPONENT
@@ -225,6 +216,8 @@ export default function PondAnalysisPage({
   setActivePage,
   isBackendOnline
 }) {
+  const { t, i18n } = useTranslation();
+
   const [ponds, setPonds] = useState([]);
   const [selectedPondId, setSelectedPondId] = useState('');
   const [values, setValues] = useState(EMPTY_VALUES);
@@ -232,7 +225,6 @@ export default function PondAnalysisPage({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
-
 
   // ====================================================
   // LOAD FARMER PONDS
@@ -270,9 +262,7 @@ export default function PondAnalysisPage({
       });
 
       if (pondList.length === 0) {
-        setError(
-          'No ponds found. Please add a pond from your dashboard first.'
-        );
+        setError(t('pondAnalysis.noPonds'));
       }
     } catch (err) {
       console.error('Pond loading error:', err);
@@ -281,18 +271,17 @@ export default function PondAnalysisPage({
       setSelectedPondId('');
 
       setError(
-        `Unable to load your ponds: ${getErrorMessage(err)}`
+        `${t('pondAnalysis.errors.loadPonds')} ${getErrorMessage(err, t)}`
       );
     } finally {
       setLoadingPonds(false);
     }
   };
 
-
   useEffect(() => {
     loadPonds();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
 
   // ====================================================
   // INPUT HANDLING
@@ -308,40 +297,51 @@ export default function PondAnalysisPage({
     setError('');
   };
 
-
   // ====================================================
   // FORM VALIDATION
   // ====================================================
 
   const validateForm = () => {
     if (!selectedPondId) {
-      return 'Please select a pond before submitting.';
+      return t('pondAnalysis.validation.selectPond');
     }
 
     for (const field of WATER_FIELDS) {
       const rawValue = values[field.key];
 
+      const label = t(
+        `pondAnalysis.fields.${field.translationKey}.label`
+      );
+
       if (rawValue === '' || rawValue === null) {
-        return `Please enter ${field.label}.`;
+        return t('pondAnalysis.validation.enterField', {
+          field: label
+        });
       }
 
       const numberValue = Number(rawValue);
 
       if (!Number.isFinite(numberValue)) {
-        return `Please enter a valid number for ${field.label}.`;
+        return t('pondAnalysis.validation.validNumber', {
+          field: label
+        });
       }
 
       if (
         numberValue < field.min ||
         numberValue > field.max
       ) {
-        return `${field.label} must be between ${field.min} and ${field.max} ${field.unit}.`;
+        return t('pondAnalysis.validation.range', {
+          field: label,
+          min: field.min,
+          max: field.max,
+          unit: field.unit
+        });
       }
     }
 
     return '';
   };
-
 
   // ====================================================
   // ANALYZE WATER QUALITY
@@ -362,7 +362,7 @@ export default function PondAnalysisPage({
     setResult(null);
 
     // Five measurements sent to FastAPI.
-    // Backend must accept the "hardness" field.
+    // Keep the existing backend payload unchanged.
 
     const payload = {
       pond_id: Number(selectedPondId),
@@ -394,17 +394,16 @@ export default function PondAnalysisPage({
       setResult({
         ...data,
         parameter_results: parameterResults,
-        recommendations: recommendations,
+        recommendations,
         measurements: data.measurements || payload
       });
     } catch (err) {
       console.error('Water quality analysis error:', err);
-      setError(getErrorMessage(err));
+      setError(getErrorMessage(err, t));
     } finally {
       setLoading(false);
     }
   };
-
 
   // ====================================================
   // RESET FORM
@@ -415,7 +414,6 @@ export default function PondAnalysisPage({
     setResult(null);
     setError('');
   };
-
 
   // ====================================================
   // RESULT DATA
@@ -442,9 +440,9 @@ export default function PondAnalysisPage({
     : [];
 
   const overallStatus = getStatusStyle(
-    result?.overall_status
+    result?.overall_status,
+    t
   );
-
 
   // ====================================================
   // BUTTON STATE
@@ -456,7 +454,6 @@ export default function PondAnalysisPage({
     !loading &&
     ponds.length > 0 &&
     Boolean(selectedPondId);
-
 
   // ====================================================
   // UI
@@ -471,16 +468,15 @@ export default function PondAnalysisPage({
 
         <div>
           <span className="inline-block px-2.5 py-1 rounded-full bg-ocean-600 text-white text-[10px] font-bold uppercase tracking-wider mb-2">
-            Water Quality Monitoring
+            {t('pondAnalysis.eyebrow')}
           </span>
 
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-            Pond Water Quality Analysis
+            {t('pondAnalysis.title')}
           </h1>
 
           <p className="text-sm text-slate-500 mt-2 max-w-2xl">
-            Enter five simple water-test readings to understand
-            your shrimp pond's water conditions.
+            {t('pondAnalysis.subtitle')}
           </p>
         </div>
 
@@ -500,11 +496,10 @@ export default function PondAnalysisPage({
           />
 
           {isBackendOnline
-            ? 'Backend Connected'
-            : 'Backend Offline'}
+            ? t('pondAnalysis.backendConnected')
+            : t('pondAnalysis.backendOffline')}
         </div>
       </div>
-
 
       {/* IMPORTANT NOTICE */}
 
@@ -514,18 +509,14 @@ export default function PondAnalysisPage({
 
         <div>
           <h3 className="text-sm font-bold text-sky-900">
-            Five important water measurements
+            {t('pondAnalysis.measurementNoticeTitle')}
           </h3>
 
           <p className="text-xs text-sky-800 mt-1 leading-relaxed">
-            Use a calibrated DO meter, pH meter, thermometer,
-            salinity meter or refractometer, and a total hardness
-            test kit. Record hardness in mg/L as CaCO₃, following
-            the instructions supplied with your test kit.
+            {t('pondAnalysis.measurementNotice')}
           </p>
         </div>
       </div>
-
 
       {/* MAIN CONTENT */}
 
@@ -549,15 +540,14 @@ export default function PondAnalysisPage({
 
               <div>
                 <h2 className="text-base font-bold text-slate-900">
-                  Water Measurements
+                  {t('pondAnalysis.measurementsTitle')}
                 </h2>
 
                 <p className="text-xs text-slate-500">
-                  Five readings required
+                  {t('pondAnalysis.measurementsSubtitle')}
                 </p>
               </div>
             </div>
-
 
             {/* POND SELECTION */}
 
@@ -566,7 +556,7 @@ export default function PondAnalysisPage({
               <div className="flex items-center justify-between mb-2">
 
                 <label className="block text-xs font-bold text-slate-700">
-                  Select Your Pond
+                  {t('pondAnalysis.selectPond')}
                 </label>
 
                 <button
@@ -580,16 +570,16 @@ export default function PondAnalysisPage({
                       loadingPonds ? 'animate-spin' : ''
                     }`}
                   />
-                  Refresh
+
+                  {t('pondAnalysis.refresh')}
                 </button>
               </div>
-
 
               {loadingPonds ? (
 
                 <div className="w-full p-3 rounded-xl border border-slate-200 text-sm text-slate-500 flex items-center gap-2">
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Loading your ponds...
+                  {t('pondAnalysis.loadingPonds')}
                 </div>
 
               ) : ponds.length > 0 ? (
@@ -605,7 +595,7 @@ export default function PondAnalysisPage({
                   className="w-full px-3 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-500"
                 >
                   <option value="" disabled>
-                    Select a pond
+                    {t('pondAnalysis.selectPondPlaceholder')}
                   </option>
 
                   {ponds.map((pond) => (
@@ -621,11 +611,12 @@ export default function PondAnalysisPage({
               ) : (
 
                 <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
-                  <strong>No ponds found.</strong>
+                  <strong>
+                    {t('pondAnalysis.noPondsTitle')}
+                  </strong>
 
                   <p className="mt-1">
-                    Add a pond to your account before submitting
-                    water measurements.
+                    {t('pondAnalysis.noPondsDescription')}
                   </p>
 
                   <button
@@ -633,7 +624,7 @@ export default function PondAnalysisPage({
                     onClick={() => setActivePage?.('dashboard')}
                     className="mt-3 font-bold underline"
                   >
-                    Go to Dashboard to add a pond
+                    {t('pondAnalysis.goToDashboard')}
                   </button>
                 </div>
 
@@ -641,77 +632,83 @@ export default function PondAnalysisPage({
 
             </div>
 
-
             {/* MEASUREMENT INPUTS */}
 
             <div className="border-t border-slate-100 pt-5">
 
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-sm font-bold text-slate-800">
-                  Enter Your Test Results
+                  {t('pondAnalysis.enterResults')}
                 </h3>
 
                 <span className="text-[10px] text-slate-400">
-                  5 fields required
+                  {t('pondAnalysis.requiredFields')}
                 </span>
               </div>
 
-
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
-                {WATER_FIELDS.map((field, index) => (
-                  <div
-                    key={field.key}
-                    className="rounded-xl border border-slate-100 p-3"
-                  >
+                {WATER_FIELDS.map((field, index) => {
+                  const fieldText = t(
+                    `pondAnalysis.fields.${field.translationKey}`
+                  );
 
-                    <label
-                      htmlFor={field.key}
-                      className="block text-xs font-bold text-slate-700 mb-1.5"
+                  return (
+                    <div
+                      key={field.key}
+                      className="rounded-xl border border-slate-100 p-3"
                     >
-                      {index + 1}. {field.label}
 
-                      {field.unit && (
-                        <span className="font-medium text-slate-400">
-                          {' '}({field.unit})
-                        </span>
-                      )}
-                    </label>
+                      <label
+                        htmlFor={field.key}
+                        className="block text-xs font-bold text-slate-700 mb-1.5"
+                      >
+                        {index + 1}. {fieldText.label}
 
+                        {field.unit && (
+                          <span className="font-medium text-slate-400">
+                            {' '}({field.unit})
+                          </span>
+                        )}
+                      </label>
 
-                    <input
-                      id={field.key}
-                      type="number"
-                      inputMode="decimal"
-                      min={field.min}
-                      max={field.max}
-                      step={field.step}
-                      required
-                      value={values[field.key]}
-                      onChange={(event) =>
-                        handleInputChange(
-                          field.key,
-                          event.target.value
-                        )
-                      }
-                      placeholder={field.placeholder}
-                      className="w-full px-3 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500 focus:bg-white transition"
-                    />
+                      <input
+                        id={field.key}
+                        type="number"
+                        inputMode="decimal"
+                        min={field.min}
+                        max={field.max}
+                        step={field.step}
+                        required
+                        value={values[field.key]}
+                        onChange={(event) =>
+                          handleInputChange(
+                            field.key,
+                            event.target.value
+                          )
+                        }
+                        placeholder={t(
+                          'pondAnalysis.examplePlaceholder',
+                          { example: field.placeholder }
+                        )}
+                        className="w-full px-3 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500 focus:bg-white transition"
+                      />
 
-                    <p className="text-[10px] text-slate-400 mt-2">
-                      {field.description}
-                    </p>
+                      <p className="text-[10px] text-slate-400 mt-2">
+                        {fieldText.description}
+                      </p>
 
-                    <p className="text-[10px] text-ocean-700 mt-1 font-medium">
-                      Equipment: {field.machine}
-                    </p>
+                      <p className="text-[10px] text-ocean-700 mt-1 font-medium">
+                        {t('pondAnalysis.equipment')}:{' '}
+                        {t(`pondAnalysis.equipmentNames.${field.machineKey}`)}
+                      </p>
 
-                  </div>
-                ))}
+                    </div>
+                  );
+                })}
 
               </div>
             </div>
-
 
             {/* ERROR MESSAGE */}
 
@@ -721,7 +718,6 @@ export default function PondAnalysisPage({
                 <span>{error}</span>
               </div>
             )}
-
 
             {/* BUTTONS */}
 
@@ -735,12 +731,12 @@ export default function PondAnalysisPage({
                 {loading ? (
                   <>
                     <RefreshCw className="w-4 h-4 animate-spin" />
-                    Analyzing Water...
+                    {t('pondAnalysis.analyzing')}
                   </>
                 ) : (
                   <>
                     <Activity className="w-4 h-4" />
-                    Analyze Water Quality
+                    {t('pondAnalysis.analyzeButton')}
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
@@ -752,21 +748,19 @@ export default function PondAnalysisPage({
                 disabled={loading}
                 className="px-5 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold disabled:opacity-50"
               >
-                Reset
+                {t('pondAnalysis.reset')}
               </button>
 
             </div>
 
-
             {!isBackendOnline && (
               <p className="text-xs text-rose-600">
-                Connect the backend server before submitting your readings.
+                {t('pondAnalysis.backendRequired')}
               </p>
             )}
 
           </form>
         </div>
-
 
         {/* RESULTS PANEL */}
 
@@ -781,28 +775,25 @@ export default function PondAnalysisPage({
               </div>
 
               <h2 className="text-base font-bold text-slate-800 mt-4">
-                Water Analysis Results
+                {t('pondAnalysis.resultsTitle')}
               </h2>
 
               <p className="text-xs text-slate-500 leading-relaxed mt-2 max-w-sm mx-auto">
-                Your assessment will appear here after you enter
-                the five measurements and submit the form.
+                {t('pondAnalysis.resultsPlaceholder')}
               </p>
 
               <div className="mt-6 pt-5 border-t border-slate-100 text-left space-y-3">
-                {[
-                  'Individual parameter status',
-                  'Overall water-quality assessment',
-                  'Practical recommendations'
-                ].map((item) => (
+
+                {['individual', 'overall', 'recommendations'].map((item) => (
                   <div
                     key={item}
                     className="flex items-center gap-2 text-xs text-slate-600"
                   >
                     <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                    {item}
+                    {t(`pondAnalysis.resultItems.${item}`)}
                   </div>
                 ))}
+
               </div>
             </div>
 
@@ -813,28 +804,29 @@ export default function PondAnalysisPage({
               {/* REPORT HEADER */}
 
               <div className="flex items-center justify-between gap-3">
+
                 <div>
                   <h2 className="text-base font-bold text-slate-900">
-                    Pond Assessment Report
+                    {t('pondAnalysis.reportTitle')}
                   </h2>
 
                   <p className="text-xs text-slate-500 mt-1">
-                    {result.pond_name || 'Selected pond'}
+                    {result.pond_name || t('pondAnalysis.selectedPond')}
                   </p>
                 </div>
 
                 <ClipboardList className="w-6 h-6 text-ocean-600" />
               </div>
 
-
               {/* OVERALL STATUS */}
 
               <div className={`rounded-xl border p-4 ${overallStatus.className}`}>
+
                 <div className="flex items-center gap-2">
                   <overallStatus.icon className="w-5 h-5" />
 
                   <span className="text-xs font-bold uppercase tracking-wide">
-                    Overall Water Quality
+                    {t('pondAnalysis.overallQuality')}
                   </span>
                 </div>
 
@@ -847,7 +839,6 @@ export default function PondAnalysisPage({
                 </p>
               </div>
 
-
               {/* STATUS COUNTS */}
 
               <div className="grid grid-cols-3 gap-2">
@@ -856,8 +847,9 @@ export default function PondAnalysisPage({
                   <p className="text-xl font-extrabold text-emerald-700">
                     {result.optimal_count ?? '—'}
                   </p>
+
                   <p className="text-[10px] font-semibold text-emerald-700">
-                    Good
+                    {t('pondAnalysis.status.good')}
                   </p>
                 </div>
 
@@ -865,8 +857,9 @@ export default function PondAnalysisPage({
                   <p className="text-xl font-extrabold text-amber-700">
                     {result.warning_count ?? 0}
                   </p>
+
                   <p className="text-[10px] font-semibold text-amber-700">
-                    Attention
+                    {t('pondAnalysis.status.attention')}
                   </p>
                 </div>
 
@@ -874,25 +867,28 @@ export default function PondAnalysisPage({
                   <p className="text-xl font-extrabold text-rose-700">
                     {result.critical_count ?? 0}
                   </p>
+
                   <p className="text-[10px] font-semibold text-rose-700">
-                    Critical
+                    {t('pondAnalysis.status.critical')}
                   </p>
                 </div>
 
               </div>
 
-
               {/* INDIVIDUAL PARAMETER RESULTS */}
 
               <div>
+
                 <h3 className="text-xs font-bold text-slate-800 mb-3">
-                  Individual Measurement Results
+                  {t('pondAnalysis.individualResults')}
                 </h3>
 
                 {parameterResults.length > 0 ? (
+
                   <div className="space-y-2">
+
                     {parameterResults.map((item, index) => {
-                      const status = getParameterStatus(item.status);
+                      const status = getParameterStatus(item.status, t);
                       const StatusIcon = status.icon;
 
                       return (
@@ -900,14 +896,21 @@ export default function PondAnalysisPage({
                           key={item.key || item.name || index}
                           className="p-3 rounded-xl border border-slate-100 bg-slate-50"
                         >
+
                           <div className="flex items-center justify-between gap-2">
+
                             <div>
                               <p className="text-xs font-bold text-slate-800">
-                                {item.name || item.key || `Parameter ${index + 1}`}
+                                {item.name ||
+                                  item.key ||
+                                  t('pondAnalysis.parameterNumber', {
+                                    number: index + 1
+                                  })}
                               </p>
 
                               <p className="text-xs text-slate-600 mt-1">
-                                {item.value ?? item.measured_value ?? '—'} {item.unit || ''}
+                                {item.value ?? item.measured_value ?? '—'}{' '}
+                                {item.unit || ''}
                               </p>
                             </div>
 
@@ -915,6 +918,7 @@ export default function PondAnalysisPage({
                               <StatusIcon className="w-3 h-3" />
                               {status.label}
                             </span>
+
                           </div>
 
                           {item.message && (
@@ -922,27 +926,35 @@ export default function PondAnalysisPage({
                               {item.message}
                             </p>
                           )}
+
                         </div>
                       );
                     })}
-                  </div>
-                ) : (
-                  <p className="text-xs text-slate-500 p-3 rounded-xl bg-slate-50">
-                    Individual measurement results are unavailable.
-                  </p>
-                )}
-              </div>
 
+                  </div>
+
+                ) : (
+
+                  <p className="text-xs text-slate-500 p-3 rounded-xl bg-slate-50">
+                    {t('pondAnalysis.individualUnavailable')}
+                  </p>
+
+                )}
+
+              </div>
 
               {/* RECOMMENDATIONS */}
 
               <div>
+
                 <h3 className="text-xs font-bold text-slate-800 mb-3">
-                  Recommended Actions
+                  {t('pondAnalysis.recommendedActions')}
                 </h3>
 
                 {recommendations.length > 0 ? (
+
                   <div className="space-y-2">
+
                     {recommendations.map((recommendation, index) => (
                       <div
                         key={index}
@@ -950,37 +962,40 @@ export default function PondAnalysisPage({
                       >
                         <CheckCircle2 className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" />
 
-                        <div>
-                          <p className="text-xs text-teal-900 leading-relaxed">
-                            {typeof recommendation === 'string'
-                              ? recommendation
-                              : recommendation.advice ||
-                                recommendation.message ||
-                                recommendation.text ||
-                                'Review this water-quality measurement.'}
-                          </p>
-                        </div>
+                        <p className="text-xs text-teal-900 leading-relaxed">
+                          {typeof recommendation === 'string'
+                            ? recommendation
+                            : recommendation.advice ||
+                              recommendation.message ||
+                              recommendation.text ||
+                              t('pondAnalysis.reviewMeasurement')}
+                        </p>
                       </div>
                     ))}
+
                   </div>
+
                 ) : (
+
                   <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
                     <p className="text-xs text-emerald-800">
-                      No immediate corrective actions were identified
-                      by the configured parameter checks.
+                      {t('pondAnalysis.noCorrectiveActions')}
                     </p>
                   </div>
-                )}
-              </div>
 
+                )}
+
+              </div>
 
               {/* REPORT ACTIONS */}
 
               <div className="pt-3 border-t border-slate-100 space-y-3">
 
                 <p className="text-[10px] text-slate-400">
-                  Analysis time: {formatDate(
-                    result.analysis_timestamp || result.created_at
+                  {t('pondAnalysis.analysisTime')}:{' '}
+                  {formatDate(
+                    result.analysis_timestamp || result.created_at,
+                    i18n.language
                   )}
                 </p>
 
@@ -989,7 +1004,7 @@ export default function PondAnalysisPage({
                   onClick={() => setActivePage?.('history')}
                   className="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2"
                 >
-                  View Analysis History
+                  {t('pondAnalysis.viewHistory')}
                   <ArrowRight className="w-4 h-4" />
                 </button>
 
@@ -998,13 +1013,13 @@ export default function PondAnalysisPage({
                   onClick={resetForm}
                   className="w-full py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold"
                 >
-                  Analyze Another Reading
+                  {t('pondAnalysis.analyzeAnother')}
                 </button>
 
               </div>
             </div>
-          )}
 
+          )}
 
           {/* IMPORTANT GUIDANCE */}
 
@@ -1014,15 +1029,11 @@ export default function PondAnalysisPage({
 
             <div>
               <h3 className="text-xs font-bold text-sky-900">
-                Important Water Quality Guidance
+                {t('pondAnalysis.guidanceTitle')}
               </h3>
 
               <p className="text-[11px] text-sky-800 mt-1 leading-relaxed">
-                This assessment is a screening aid, not a guarantee
-                of pond safety. Reference ranges depend on shrimp
-                species, culture stage and farming system. Repeat
-                concerning measurements and seek qualified
-                aquaculture guidance before major treatment decisions.
+                {t('pondAnalysis.guidance')}
               </p>
             </div>
 

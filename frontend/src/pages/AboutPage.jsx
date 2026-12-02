@@ -1,129 +1,260 @@
+
 import React from 'react';
-import { 
-  Waves, 
-  Cpu, 
-  Layers, 
-  ShieldCheck, 
-  Database, 
-  Microscope, 
-  Award, 
-  BookOpen, 
-  LineChart, 
+import { useTranslation } from 'react-i18next';
+import {
+  Waves,
+  Cpu,
+  Layers,
+  ShieldCheck,
+  Database,
+  Microscope,
+  Award,
+  BookOpen,
+  LineChart,
   CheckCircle,
-  AlertTriangle
+  AlertTriangle,
+  Droplets,
+  Fish
 } from 'lucide-react';
 
 export default function AboutPage({ setActivePage }) {
+  const { t } = useTranslation();
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
-      
+
       {/* Header */}
       <div className="text-center max-w-3xl mx-auto space-y-4">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ocean-50 text-ocean-700 text-xs font-semibold border border-ocean-200">
           <Waves className="w-3.5 h-3.5" />
-          <span>About BlueNeuron AI</span>
+          <span>{t('aboutPage.badge')}</span>
         </div>
+
         <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
-          Pioneering Deep Learning for Shrimp Aquaculture
+          {t('aboutPage.title')}
         </h1>
+
         <p className="text-base text-slate-600 leading-relaxed">
-          BlueNeuron was engineered to empower commercial shrimp farmers with edge-deployable computer vision 
-          and time-series intelligence to prevent catastrophic water crashes and improve crop survival.
+          {t('aboutPage.description')}
         </p>
       </div>
 
-      {/* The Aquaculture Challenge */}
+      {/* Project Overview */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+
         <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-soft space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold">
-            01
+          <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+            <Droplets className="w-5 h-5" />
           </div>
-          <h3 className="text-base font-bold text-slate-900">High Mortality Vulnerability</h3>
+
+          <h3 className="text-base font-bold text-slate-900">
+            {t('aboutPage.waterTitle')}
+          </h3>
+
           <p className="text-xs text-slate-600 leading-relaxed">
-            Shrimp (Litopenaeus vannamei and Penaeus monodon) lack an adaptive immune system. Sudden environmental 
-            stress triggers viral replication (WSSV, TSV) and massive mortalities within 48 to 72 hours.
+            {t('aboutPage.waterDescription')}
           </p>
         </div>
 
         <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-soft space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
-            02
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <Fish className="w-5 h-5" />
           </div>
-          <h3 className="text-base font-bold text-slate-900">Algal Bloom Instability</h3>
+
+          <h3 className="text-base font-bold text-slate-900">
+            {t('aboutPage.diseaseTitle')}
+          </h3>
+
           <p className="text-xs text-slate-600 leading-relaxed">
-            Phytoplankton crashes deplete dissolved oxygen and release dense organic foam and endotoxins. 
-            Early optical detection of pond surface shifts is critical before toxic ammonia spikes occur.
+            {t('aboutPage.diseaseDescription')}
           </p>
         </div>
 
         <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-soft space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center font-bold">
-            03
+          <div className="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center">
+            <LineChart className="w-5 h-5" />
           </div>
-          <h3 className="text-base font-bold text-slate-900">Feed Over-Application Waste</h3>
+
+          <h3 className="text-base font-bold text-slate-900">
+            {t('aboutPage.historyTitle')}
+          </h3>
+
           <p className="text-xs text-slate-600 leading-relaxed">
-            Feed accounts for over 50% of shrimp farm operating expenditure. Overfeeding creates black anaerobic 
-            bottom sludge and elevates biological oxygen demand (BOD) rapidly.
+            {t('aboutPage.historyDescription')}
           </p>
         </div>
+
       </div>
 
-      {/* AI Architecture Overview */}
+      {/* Technology Overview */}
       <div className="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-soft space-y-8">
+
         <div className="max-w-2xl space-y-2">
           <div className="text-xs uppercase font-bold tracking-widest text-ocean-600">
-            Deep Learning Framework
+            {t('aboutPage.technologyEyebrow')}
           </div>
+
           <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            MobileNetV2 Transfer Learning Pipeline
+            {t('aboutPage.technologyTitle')}
           </h2>
+
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Our pond vision model employs MobileNetV2 with inverted residual blocks and depthwise separable convolutions. 
-            This provides exceptional feature extraction while remaining computationally lean enough to run at the edge 
-            on farm tablet devices and low-cost on-site gateways.
+            {t('aboutPage.technologyDescription')}
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-            <span className="font-bold text-slate-900 block">Input Tensor</span>
-            <span className="text-slate-600">224 × 224 × 3 RGB image normalized to [-1, 1].</span>
+
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <Cpu className="w-5 h-5 text-ocean-600" />
+            <span className="font-bold text-slate-900 block">
+              {t('aboutPage.frontend')}
+            </span>
+            <span className="text-slate-600">
+              React.js, Tailwind CSS and JavaScript.
+            </span>
           </div>
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-            <span className="font-bold text-slate-900 block">Feature Extractor</span>
-            <span className="text-slate-600">MobileNetV2 base (1.4M bottleneck parameters).</span>
+
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <Layers className="w-5 h-5 text-ocean-600" />
+            <span className="font-bold text-slate-900 block">
+              {t('aboutPage.backend')}
+            </span>
+            <span className="text-slate-600">
+              Python and FastAPI.
+            </span>
           </div>
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-            <span className="font-bold text-slate-900 block">Aquaculture Top</span>
-            <span className="text-slate-600">GlobalAvgPool + Dense(128) + Dropout(0.25) + Softmax(4).</span>
+
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <Database className="w-5 h-5 text-ocean-600" />
+            <span className="font-bold text-slate-900 block">
+              {t('aboutPage.database')}
+            </span>
+            <span className="text-slate-600">
+              SQLite / PostgreSQL.
+            </span>
           </div>
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-            <span className="font-bold text-slate-900 block">Class Output</span>
-            <span className="text-slate-600">Normal, Discoloration, Surface Foam, Turbidity.</span>
+
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <Microscope className="w-5 h-5 text-ocean-600" />
+            <span className="font-bold text-slate-900 block">
+              {t('aboutPage.ai')}
+            </span>
+            <span className="text-slate-600">
+              TensorFlow and image classification.
+            </span>
+          </div>
+
+        </div>
+
+        {/* Project Modules */}
+        <div className="border-t border-slate-200 pt-6 space-y-4">
+          <h3 className="text-lg font-bold text-slate-900">
+            {t('aboutPage.modulesTitle')}
+          </h3>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <div className="flex items-start gap-3 p-4 rounded-xl bg-sky-50">
+              <Droplets className="w-5 h-5 text-sky-600 shrink-0" />
+
+              <div>
+                <h4 className="font-bold text-slate-900 text-sm">
+                  {t('aboutPage.waterModule')}
+                </h4>
+
+                <p className="text-xs text-slate-600 mt-1">
+                  {t('aboutPage.waterModuleDescription')}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3 p-4 rounded-xl bg-emerald-50">
+              <Fish className="w-5 h-5 text-emerald-600 shrink-0" />
+
+              <div>
+                <h4 className="font-bold text-slate-900 text-sm">
+                  {t('aboutPage.diseaseModule')}
+                </h4>
+
+                <p className="text-xs text-slate-600 mt-1">
+                  {t('aboutPage.diseaseModuleDescription')}
+                </p>
+              </div>
+            </div>
+
           </div>
         </div>
 
-        {/* Scientific disclaimer callout */}
+        {/* Scientific Disclaimer */}
         <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 flex items-start gap-3 text-xs leading-relaxed">
           <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+
           <div>
-            <span className="font-bold block uppercase tracking-wider text-[11px] text-amber-900 mb-0.5">
-              Scientific Principles & Limitations
+            <span className="font-bold block uppercase tracking-wider text-[11px] text-amber-900 mb-1">
+              {t('aboutPage.disclaimerTitle')}
             </span>
-            Photographs evaluate surface visual cues (phytoplankton hue, foam lather, suspended clay turbidity). 
-            They do not measure dissolved chemical species (pH, Dissolved Oxygen, Ammonia, Nitrite, Salinity). 
-            BlueNeuron explicitly distinguishes visual computer vision results from laboratory test kits and sensor probes.
+
+            {t('aboutPage.disclaimer')}
           </div>
         </div>
+
       </div>
 
-      {/* Call to action */}
-      <div className="text-center py-6">
+      {/* Project Values */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+        <div className="p-5 rounded-2xl border border-slate-200 bg-white space-y-2">
+          <ShieldCheck className="w-6 h-6 text-emerald-600" />
+          <h3 className="font-bold text-slate-900">
+            {t('aboutPage.reliableTitle')}
+          </h3>
+          <p className="text-xs text-slate-600 leading-relaxed">
+            {t('aboutPage.reliableDescription')}
+          </p>
+        </div>
+
+        <div className="p-5 rounded-2xl border border-slate-200 bg-white space-y-2">
+          <BookOpen className="w-6 h-6 text-ocean-600" />
+          <h3 className="font-bold text-slate-900">
+            {t('aboutPage.accessTitle')}
+          </h3>
+          <p className="text-xs text-slate-600 leading-relaxed">
+            {t('aboutPage.accessDescription')}
+          </p>
+        </div>
+
+        <div className="p-5 rounded-2xl border border-slate-200 bg-white space-y-2">
+          <Award className="w-6 h-6 text-violet-600" />
+          <h3 className="font-bold text-slate-900">
+            {t('aboutPage.innovationTitle')}
+          </h3>
+          <p className="text-xs text-slate-600 leading-relaxed">
+            {t('aboutPage.innovationDescription')}
+          </p>
+        </div>
+
+      </div>
+
+      {/* Call to Action */}
+      <div className="text-center py-6 space-y-4">
+        <div className="flex justify-center">
+          <CheckCircle className="w-8 h-8 text-emerald-600" />
+        </div>
+
+        <h2 className="text-2xl font-bold text-slate-900">
+          {t('aboutPage.ctaTitle')}
+        </h2>
+
+        <p className="text-sm text-slate-600">
+          {t('aboutPage.ctaDescription')}
+        </p>
+
         <button
-          onClick={() => setActivePage('pond-analysis')}
+          onClick={() => setActivePage?.('pond-analysis')}
           className="px-8 py-3.5 rounded-xl bg-ocean-600 hover:bg-ocean-700 text-white font-bold text-sm shadow-md transition"
         >
-          Try the AI Pond Image Analysis Feature
+          {t('aboutPage.ctaButton')}
         </button>
       </div>
 

@@ -1,5 +1,6 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import {
   Clock,
@@ -18,43 +19,9 @@ import {
 
 import { apiClient } from '../services/apiClient';
 
-
-const FILTERS = [
-  { label: 'All Records', value: 'all' },
-  { label: 'Water Quality', value: 'water_quality' },
-  { label: 'Disease Detection', value: 'disease_detection' },
-];
-
-
 // =========================================================
 // HELPERS
 // =========================================================
-
-const formatDate = (value) => {
-  if (!value) return 'Date unavailable';
-
-  const date = new Date(value);
-
-  return Number.isNaN(date.getTime())
-    ? 'Date unavailable'
-    : date.toLocaleString();
-};
-
-
-const parseValue = (value, fallback = {}) => {
-  if (value === null || value === undefined) return fallback;
-
-  if (typeof value === 'string') {
-    try {
-      return JSON.parse(value) ?? fallback;
-    } catch {
-      return fallback;
-    }
-  }
-
-  return value;
-};
-
 
 const getRecordType = (item) => {
   const type = String(
@@ -78,7 +45,6 @@ const getRecordType = (item) => {
 
   return 'unknown';
 };
-
 
 const getStatusClass = (status) => {
   const value = String(status || '').toLowerCase();
@@ -114,9 +80,21 @@ const getStatusClass = (status) => {
   return 'bg-slate-100 text-slate-700 border-slate-200';
 };
 
-
 const getAnalysisId = (item) => item.id ?? item.analysis_id;
 
+const parseValue = (value, fallback = {}) => {
+  if (value === null || value === undefined) return fallback;
+
+  if (typeof value === 'string') {
+    try {
+      return JSON.parse(value) ?? fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  return value;
+};
 
 const getWaterMeasurements = (item) => {
   const parameterResults = parseValue(
@@ -124,7 +102,6 @@ const getWaterMeasurements = (item) => {
     {}
   );
 
-  // The analyzer returns an object keyed by parameter name.
   if (
     parameterResults &&
     !Array.isArray(parameterResults) &&
@@ -146,7 +123,6 @@ const getWaterMeasurements = (item) => {
       }));
   }
 
-  // Compatibility with older array-based records.
   if (Array.isArray(parameterResults)) {
     return parameterResults.map((value, index) => ({
       key: value.name || value.parameter || index,
@@ -158,7 +134,6 @@ const getWaterMeasurements = (item) => {
     }));
   }
 
-  // Fallback to measurements stored in individual DB columns.
   return [
     { key: 'ph', name: 'pH', value: item.ph, unit: '' },
     { key: 'temperature', name: 'Temperature', value: item.temperature, unit: '°C' },
@@ -175,12 +150,13 @@ const getWaterMeasurements = (item) => {
   );
 };
 
-
 // =========================================================
 // COMPONENT
 // =========================================================
 
 export default function HistoryPage({ setActivePage }) {
+  const { t, i18n } = useTranslation();
+
   const [history, setHistory] = useState([]);
   const [filter, setFilter] = useState('all');
   const [loading, setLoading] = useState(true);
@@ -188,6 +164,24 @@ export default function HistoryPage({ setActivePage }) {
   const [selectedItem, setSelectedItem] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
 
+  const localeMap = {
+    en: 'en-IN',
+    te: 'te-IN',
+    hi: 'hi-IN',
+    ta: 'ta-IN',
+  };
+
+  const formatDate = (value) => {
+    if (!value) return t('historyPage.dateUnavailable');
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+      ? t('historyPage.dateUnavailable')
+      : date.toLocaleString(
+          localeMap[i18n.language?.split('-')[0]] || 'en-IN'
+        );
+  };
 
   // =======================================================
   // LOAD HISTORY
@@ -209,27 +203,23 @@ export default function HistoryPage({ setActivePage }) {
         [];
 
       setHistory(Array.isArray(records) ? records : []);
-
     } catch (err) {
       console.error('History loading error:', err);
 
       setError(
         err.detail ||
-        'Unable to load your analysis history. Please try again.'
+        t('historyPage.errors.load')
       );
 
       setHistory([]);
-
     } finally {
       setLoading(false);
     }
   };
 
-
   useEffect(() => {
     loadHistory();
   }, []);
-
 
   // Keep selected record in sync after refreshing.
   useEffect(() => {
@@ -249,7 +239,6 @@ export default function HistoryPage({ setActivePage }) {
     }
   }, [history]);
 
-
   // =======================================================
   // FILTERS AND COUNTS
   // =======================================================
@@ -262,16 +251,19 @@ export default function HistoryPage({ setActivePage }) {
     );
   }, [history, filter]);
 
-
   const waterCount = history.filter(
     (item) => getRecordType(item) === 'water_quality'
   ).length;
-
 
   const diseaseCount = history.filter(
     (item) => getRecordType(item) === 'disease_detection'
   ).length;
 
+  const filters = [
+    { label: t('historyPage.filters.all'), value: 'all' },
+    { label: t('historyPage.filters.water'), value: 'water_quality' },
+    { label: t('historyPage.filters.disease'), value: 'disease_detection' },
+  ];
 
   // =======================================================
   // DELETE RECORD
@@ -282,12 +274,12 @@ export default function HistoryPage({ setActivePage }) {
     const type = getRecordType(item);
 
     if (!id || !['water_quality', 'disease_detection'].includes(type)) {
-      setError('This record cannot be deleted.');
+      setError(t('historyPage.errors.cannotDelete'));
       return;
     }
 
     if (!window.confirm(
-      'Are you sure you want to delete this analysis record?'
+      t('historyPage.confirmDelete')
     )) {
       return;
     }
@@ -311,19 +303,16 @@ export default function HistoryPage({ setActivePage }) {
       );
 
       setSelectedItem(null);
-
     } catch (err) {
       console.error('Delete history error:', err);
 
       setError(
-        err.detail || 'Unable to delete this record.'
+        err.detail || t('historyPage.errors.delete')
       );
-
     } finally {
       setDeletingId(null);
     }
   };
-
 
   // =======================================================
   // WATER MEASUREMENTS
@@ -335,7 +324,7 @@ export default function HistoryPage({ setActivePage }) {
     if (measurements.length === 0) {
       return (
         <p className="text-sm text-slate-500">
-          No water measurements available.
+          {t('historyPage.noMeasurements')}
         </p>
       );
     }
@@ -355,7 +344,9 @@ export default function HistoryPage({ setActivePage }) {
               <span
                 className={`text-[10px] font-bold px-2 py-1 rounded-full border ${getStatusClass(parameter.status)}`}
               >
-                {parameter.status}
+                {parameter.status === 'Recorded'
+                  ? t('historyPage.recorded')
+                  : parameter.status}
               </span>
             </div>
 
@@ -374,7 +365,6 @@ export default function HistoryPage({ setActivePage }) {
       </div>
     );
   };
-
 
   // =======================================================
   // RECOMMENDATIONS
@@ -396,7 +386,7 @@ export default function HistoryPage({ setActivePage }) {
     return (
       <div className="space-y-3">
         <h3 className="text-sm font-bold text-slate-800">
-          Recommendations
+          {t('historyPage.recommendations')}
         </h3>
 
         {recommendations.map((recommendation, index) => (
@@ -428,7 +418,6 @@ export default function HistoryPage({ setActivePage }) {
     );
   };
 
-
   // =======================================================
   // HISTORY CARD
   // =======================================================
@@ -449,7 +438,6 @@ export default function HistoryPage({ setActivePage }) {
         className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col"
       >
         <div className="p-5 flex-1">
-
           <div className="flex items-start justify-between gap-3">
             <div
               className={`w-11 h-11 rounded-xl flex items-center justify-center ${
@@ -469,19 +457,19 @@ export default function HistoryPage({ setActivePage }) {
               }`}
             >
               {isWater
-                ? item.risk_level || 'Water Analysis'
-                : status || 'Disease Result'}
+                ? item.risk_level || t('historyPage.waterAnalysis')
+                : status || t('historyPage.diseaseResult')}
             </span>
           </div>
 
           <h3 className="font-bold text-slate-900 mt-4">
             {isWater
-              ? 'Water Quality Analysis'
-              : 'Shrimp Disease Detection'}
+              ? t('historyPage.waterQualityAnalysis')
+              : t('historyPage.shrimpDiseaseDetection')}
           </h3>
 
           <p className="text-xs text-slate-500 mt-1">
-            Pond: {item.pond_name || 'Unnamed Pond'}
+            {t('historyPage.pond')}: {item.pond_name || t('historyPage.unnamedPond')}
           </p>
 
           <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-3">
@@ -491,10 +479,9 @@ export default function HistoryPage({ setActivePage }) {
 
           {isWater ? (
             <div className="grid grid-cols-2 gap-2 mt-4">
-
               <div className="bg-slate-50 rounded-lg p-3">
                 <p className="text-[10px] text-slate-500">
-                  Critical
+                  {t('historyPage.critical')}
                 </p>
 
                 <p className="font-bold text-red-600">
@@ -504,66 +491,60 @@ export default function HistoryPage({ setActivePage }) {
 
               <div className="bg-slate-50 rounded-lg p-3">
                 <p className="text-[10px] text-slate-500">
-                  Warnings
+                  {t('historyPage.warnings')}
                 </p>
 
                 <p className="font-bold text-amber-600">
                   {item.warning_count ?? 0}
                 </p>
               </div>
-
             </div>
           ) : (
             <div className="mt-4">
-
               {item.image_url ? (
                 <img
                   src={item.image_url}
-                  alt="Shrimp submitted for disease analysis"
+                  alt={t('historyPage.shrimpImageAlt')}
                   className="w-full h-36 object-cover rounded-xl border border-slate-200"
                 />
               ) : (
                 <div className="h-24 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-xs text-slate-400">
-                  No image available
+                  {t('historyPage.noImage')}
                 </div>
               )}
 
               {item.confidence !== null &&
                 item.confidence !== undefined && (
                   <p className="text-xs text-slate-500 mt-2">
-                    Confidence: {item.confidence}%
+                    {t('historyPage.confidence')}: {item.confidence}%
                   </p>
                 )}
-
             </div>
           )}
-
         </div>
 
         <div className="p-4 border-t border-slate-100 flex gap-2">
-
           <button
             onClick={() => setSelectedItem(item)}
             className="flex-1 py-2.5 rounded-xl bg-slate-50 hover:bg-cyan-50 text-slate-700 hover:text-cyan-700 text-xs font-semibold flex items-center justify-center gap-2"
           >
             <Eye className="w-4 h-4" />
-            View Details
+            {t('historyPage.viewDetails')}
           </button>
 
           <button
             onClick={() => handleDelete(item)}
             disabled={deletingId === id}
-            title="Delete record"
+            title={t('historyPage.deleteRecord')}
+            aria-label={t('historyPage.deleteRecord')}
             className="px-3 rounded-xl border border-slate-200 text-slate-500 hover:text-red-600 hover:bg-red-50 disabled:opacity-50"
           >
             <Trash2 className="w-4 h-4" />
           </button>
-
         </div>
       </div>
     );
   };
-
 
   // =======================================================
   // MAIN PAGE
@@ -575,18 +556,17 @@ export default function HistoryPage({ setActivePage }) {
       {/* HEADER */}
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
-
         <div>
           <div className="flex items-center gap-2">
             <History className="w-6 h-6 text-cyan-700" />
 
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-              Analysis History
+              {t('historyPage.title')}
             </h1>
           </div>
 
           <p className="text-sm text-slate-500 mt-2">
-            View your previous pond water quality and shrimp disease analysis records.
+            {t('historyPage.subtitle')}
           </p>
         </div>
 
@@ -596,16 +576,13 @@ export default function HistoryPage({ setActivePage }) {
           className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold flex items-center gap-2 disabled:opacity-50"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
+          {t('historyPage.refresh')}
         </button>
-
       </div>
-
 
       {/* SUMMARY */}
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-
         <div className="bg-white border border-slate-200 rounded-2xl p-5">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center">
@@ -614,7 +591,7 @@ export default function HistoryPage({ setActivePage }) {
 
             <div>
               <p className="text-xs text-slate-500">
-                Total Records
+                {t('historyPage.totalRecords')}
               </p>
 
               <p className="text-2xl font-extrabold text-slate-900">
@@ -632,7 +609,7 @@ export default function HistoryPage({ setActivePage }) {
 
             <div>
               <p className="text-xs text-slate-500">
-                Water Quality Records
+                {t('historyPage.waterRecords')}
               </p>
 
               <p className="text-2xl font-extrabold text-slate-900">
@@ -650,7 +627,7 @@ export default function HistoryPage({ setActivePage }) {
 
             <div>
               <p className="text-xs text-slate-500">
-                Disease Detection Records
+                {t('historyPage.diseaseRecords')}
               </p>
 
               <p className="text-2xl font-extrabold text-slate-900">
@@ -659,16 +636,14 @@ export default function HistoryPage({ setActivePage }) {
             </div>
           </div>
         </div>
-
       </div>
-
 
       {/* FILTERS */}
 
       <div className="flex items-center gap-2 flex-wrap">
         <Filter className="w-4 h-4 text-slate-400" />
 
-        {FILTERS.map((item) => (
+        {filters.map((item) => (
           <button
             key={item.value}
             onClick={() => setFilter(item.value)}
@@ -683,7 +658,6 @@ export default function HistoryPage({ setActivePage }) {
         ))}
       </div>
 
-
       {/* ERROR */}
 
       {error && (
@@ -693,7 +667,6 @@ export default function HistoryPage({ setActivePage }) {
         </div>
       )}
 
-
       {/* RECORDS */}
 
       {loading ? (
@@ -701,40 +674,35 @@ export default function HistoryPage({ setActivePage }) {
           <div className="w-8 h-8 border-4 border-cyan-100 border-t-cyan-700 rounded-full animate-spin mx-auto" />
 
           <p className="text-sm text-slate-500 mt-4">
-            Loading your analysis history...
+            {t('historyPage.loading')}
           </p>
         </div>
-
       ) : filteredHistory.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredHistory.map(renderCard)}
         </div>
-
       ) : (
         <div className="text-center py-16 bg-white rounded-2xl border border-dashed border-slate-300">
-
           <History className="w-12 h-12 text-slate-300 mx-auto" />
 
           <h3 className="text-lg font-bold text-slate-800 mt-4">
-            No Analysis Records Found
+            {t('historyPage.emptyTitle')}
           </h3>
 
           <p className="text-sm text-slate-500 max-w-md mx-auto mt-2">
             {filter === 'all'
-              ? 'Your water quality and disease detection records will appear here after analyses are saved.'
-              : 'There are no records for this analysis category yet.'}
+              ? t('historyPage.emptyDescription')
+              : t('historyPage.emptyFiltered')}
           </p>
 
           <button
             onClick={() => setActivePage('pond-analysis')}
             className="mt-5 px-5 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-sm font-semibold"
           >
-            Start Water Quality Analysis
+            {t('historyPage.startAnalysis')}
           </button>
-
         </div>
       )}
-
 
       {/* DETAILS MODAL */}
 
@@ -743,22 +711,19 @@ export default function HistoryPage({ setActivePage }) {
           className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4"
           onClick={() => setSelectedItem(null)}
         >
-
           <div
             className="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative"
             onClick={(event) => event.stopPropagation()}
           >
-
             <button
               onClick={() => setSelectedItem(null)}
               className="absolute top-5 right-5 p-2 rounded-full hover:bg-slate-100"
+              aria-label={t('historyPage.close')}
             >
               <X className="w-5 h-5" />
             </button>
 
-
             {getRecordType(selectedItem) === 'water_quality' ? (
-
               <div className="space-y-6">
 
                 {/* WATER HEADER */}
@@ -768,12 +733,12 @@ export default function HistoryPage({ setActivePage }) {
                     <Droplets className="w-5 h-5" />
 
                     <span className="text-xs font-bold uppercase tracking-wide">
-                      Water Quality Analysis
+                      {t('historyPage.waterQualityAnalysis')}
                     </span>
                   </div>
 
                   <h2 className="text-2xl font-extrabold text-slate-900 mt-2">
-                    {selectedItem.pond_name || 'Pond Analysis'}
+                    {selectedItem.pond_name || t('historyPage.pondAnalysis')}
                   </h2>
 
                   <p className="text-xs text-slate-500 mt-1">
@@ -781,14 +746,12 @@ export default function HistoryPage({ setActivePage }) {
                   </p>
                 </div>
 
-
-                {/* RULE-BASED STATUS */}
+                {/* STATUS */}
 
                 <div className="grid grid-cols-2 gap-3">
-
                   <div className="bg-slate-50 rounded-xl p-4">
                     <p className="text-xs text-slate-500">
-                      Overall Status
+                      {t('historyPage.overallStatus')}
                     </p>
 
                     <p className="font-bold mt-1 capitalize">
@@ -798,55 +761,48 @@ export default function HistoryPage({ setActivePage }) {
 
                   <div className="bg-slate-50 rounded-xl p-4">
                     <p className="text-xs text-slate-500">
-                      Risk Level
+                      {t('historyPage.riskLevel')}
                     </p>
 
                     <p className="font-bold mt-1 capitalize">
                       {selectedItem.risk_level || '—'}
                     </p>
                   </div>
-
                 </div>
-
 
                 {/* MEASUREMENTS */}
 
                 <div>
                   <h3 className="text-sm font-bold text-slate-800 mb-3">
-                    Water Measurements
+                    {t('historyPage.waterMeasurements')}
                   </h3>
 
                   {renderWaterParameters(selectedItem)}
                 </div>
 
-
                 {/* RECOMMENDATIONS */}
 
                 {renderRecommendations(selectedItem)}
-
               </div>
-
             ) : (
-
               /* DISEASE DETAILS */
 
               <div className="space-y-5">
-
                 <div className="flex items-center gap-2 text-purple-700">
                   <Bug className="w-5 h-5" />
 
                   <span className="text-xs font-bold uppercase tracking-wide">
-                    Shrimp Disease Detection
+                    {t('historyPage.shrimpDiseaseDetection')}
                   </span>
                 </div>
 
                 <div>
                   <h2 className="text-2xl font-extrabold text-slate-900">
-                    {selectedItem.predicted_condition || 'Disease Detection Record'}
+                    {selectedItem.predicted_condition || t('historyPage.diseaseRecord')}
                   </h2>
 
                   <p className="text-xs text-slate-500 mt-2">
-                    Pond: {selectedItem.pond_name || 'Unnamed Pond'}
+                    {t('historyPage.pond')}: {selectedItem.pond_name || t('historyPage.unnamedPond')}
                   </p>
 
                   <p className="text-xs text-slate-500 mt-1">
@@ -857,7 +813,7 @@ export default function HistoryPage({ setActivePage }) {
                 {selectedItem.image_url && (
                   <img
                     src={selectedItem.image_url}
-                    alt="Shrimp analysis"
+                    alt={t('historyPage.shrimpImageAlt')}
                     className="w-full max-h-72 object-contain rounded-xl bg-slate-50 border border-slate-200"
                   />
                 )}
@@ -866,7 +822,7 @@ export default function HistoryPage({ setActivePage }) {
                   selectedItem.confidence !== undefined && (
                     <div className="bg-slate-50 rounded-xl p-4">
                       <p className="text-xs text-slate-500">
-                        Model Confidence
+                        {t('historyPage.modelConfidence')}
                       </p>
 
                       <p className="text-xl font-bold text-slate-900 mt-1">
@@ -878,7 +834,7 @@ export default function HistoryPage({ setActivePage }) {
                 {selectedItem.guidance && (
                   <div>
                     <h3 className="text-sm font-bold text-slate-800 mb-2">
-                      Guidance
+                      {t('historyPage.guidance')}
                     </h3>
 
                     <div className="bg-amber-50 border border-amber-100 rounded-xl p-4 text-sm text-slate-700 whitespace-pre-line">
@@ -888,10 +844,8 @@ export default function HistoryPage({ setActivePage }) {
                     </div>
                   </div>
                 )}
-
               </div>
             )}
-
 
             {/* MODAL FOOTER */}
 
@@ -900,14 +854,12 @@ export default function HistoryPage({ setActivePage }) {
                 onClick={() => setSelectedItem(null)}
                 className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800"
               >
-                Close
+                {t('historyPage.close')}
               </button>
             </div>
-
           </div>
         </div>
       )}
-
     </div>
   );
 }

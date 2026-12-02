@@ -1,4 +1,6 @@
+
 import React, { useEffect, useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Waves,
   Activity,
@@ -29,8 +31,9 @@ const initialPondForm = {
 };
 
 export default function DashboardPage({ setActivePage }) {
-  const [ponds, setPonds] = useState([]);
+  const { t } = useTranslation();
 
+  const [ponds, setPonds] = useState([]);
   const [analysisCounts, setAnalysisCounts] = useState({
     waterQuality: 0,
     disease: 0,
@@ -91,13 +94,13 @@ export default function DashboardPage({ setActivePage }) {
 
       setError(
         err.response?.data?.detail ||
-        'Unable to load your dashboard. Please check your backend connection.'
+        t('dashboardPage.loadError')
       );
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     loadPonds();
@@ -132,7 +135,7 @@ export default function DashboardPage({ setActivePage }) {
       population <= 0 ||
       density <= 0
     ) {
-      setError('Please enter valid pond details.');
+      setError(t('pondForm.validationError'));
       return;
     }
 
@@ -156,7 +159,7 @@ export default function DashboardPage({ setActivePage }) {
       setShowAddPondModal(false);
       setNewPondForm(initialPondForm);
 
-      setSuccess('Your pond has been registered successfully.');
+      setSuccess(t('pondForm.registerSuccess'));
 
       await loadPonds();
     } catch (err) {
@@ -164,7 +167,7 @@ export default function DashboardPage({ setActivePage }) {
 
       setError(
         err.response?.data?.detail ||
-        'Unable to register pond. Please try again.'
+        t('pondForm.registerError')
       );
     } finally {
       setSavingPond(false);
@@ -179,7 +182,7 @@ export default function DashboardPage({ setActivePage }) {
         <div className="w-12 h-12 border-4 border-ocean-200 border-t-ocean-600 rounded-full animate-spin mb-4" />
 
         <p className="text-sm font-semibold text-slate-600">
-          Loading your farm dashboard...
+          {t('dashboardPage.loading')}
         </p>
       </div>
     );
@@ -196,7 +199,7 @@ export default function DashboardPage({ setActivePage }) {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-              Farm Dashboard
+              {t('dashboardPage.title')}
             </h1>
 
             <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200">
@@ -205,7 +208,7 @@ export default function DashboardPage({ setActivePage }) {
           </div>
 
           <p className="text-sm text-slate-500 mt-1">
-            Manage your shrimp ponds, monitor water quality and screen shrimp diseases.
+            {t('dashboardPage.subtitle')}
           </p>
         </div>
 
@@ -218,7 +221,7 @@ export default function DashboardPage({ setActivePage }) {
             <RefreshCw
               className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`}
             />
-            Refresh
+            {t('dashboardPage.refresh')}
           </button>
 
           <button
@@ -229,7 +232,7 @@ export default function DashboardPage({ setActivePage }) {
             className="px-4 py-2.5 rounded-xl bg-ocean-600 hover:bg-ocean-700 text-white text-xs font-bold flex items-center gap-2 transition"
           >
             <Plus className="w-4 h-4" />
-            Add Pond
+            {t('dashboardPage.addPond')}
           </button>
         </div>
       </div>
@@ -263,7 +266,7 @@ export default function DashboardPage({ setActivePage }) {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-slate-500 font-medium">
-                Registered Ponds
+                {t('dashboardPage.registeredPonds')}
               </p>
 
               <h2 className="text-3xl font-extrabold text-slate-900 mt-2">
@@ -271,7 +274,7 @@ export default function DashboardPage({ setActivePage }) {
               </h2>
 
               <p className="text-xs text-slate-400 mt-1">
-                Ponds registered in your account
+                {t('dashboardPage.registeredPondsHint')}
               </p>
             </div>
 
@@ -287,7 +290,7 @@ export default function DashboardPage({ setActivePage }) {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-slate-500 font-medium">
-                Monitoring Modules
+                {t('dashboardPage.monitoringModules')}
               </p>
 
               <h2 className="text-3xl font-extrabold text-slate-900 mt-2">
@@ -295,7 +298,7 @@ export default function DashboardPage({ setActivePage }) {
               </h2>
 
               <p className="text-xs text-slate-400 mt-1">
-                Water quality and shrimp disease screening
+                {t('dashboardPage.monitoringModulesHint')}
               </p>
             </div>
 
@@ -311,7 +314,7 @@ export default function DashboardPage({ setActivePage }) {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-slate-500 font-medium">
-                Water Quality Analyses
+                {t('dashboardPage.waterAnalyses')}
               </p>
 
               <h2 className="text-3xl font-extrabold text-slate-900 mt-2">
@@ -319,7 +322,7 @@ export default function DashboardPage({ setActivePage }) {
               </h2>
 
               <p className="text-xs text-slate-400 mt-1">
-                Total water quality assessments
+                {t('dashboardPage.waterAnalysesHint')}
               </p>
             </div>
 
@@ -335,7 +338,7 @@ export default function DashboardPage({ setActivePage }) {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-slate-500 font-medium">
-                Disease Detections
+                {t('dashboardPage.diseaseDetections')}
               </p>
 
               <h2 className="text-3xl font-extrabold text-slate-900 mt-2">
@@ -343,7 +346,7 @@ export default function DashboardPage({ setActivePage }) {
               </h2>
 
               <p className="text-xs text-slate-400 mt-1">
-                Total shrimp image screenings
+                {t('dashboardPage.diseaseDetectionsHint')}
               </p>
             </div>
 
@@ -360,11 +363,11 @@ export default function DashboardPage({ setActivePage }) {
       <section>
         <div className="mb-5">
           <h2 className="text-lg font-extrabold text-slate-900">
-            BlueNeuron Monitoring Modules
+            {t('dashboardPage.modulesHeading')}
           </h2>
 
           <p className="text-sm text-slate-500 mt-1">
-            Choose the analysis you want to perform.
+            {t('dashboardPage.modulesSubtitle')}
           </p>
         </div>
 
@@ -378,20 +381,18 @@ export default function DashboardPage({ setActivePage }) {
             </div>
 
             <h3 className="text-lg font-extrabold text-slate-900">
-              Pond Water Quality Analysis
+              {t('dashboardPage.waterModuleTitle')}
             </h3>
 
             <p className="text-sm text-slate-500 leading-relaxed mt-2">
-              Enter pond water measurements such as pH, temperature, dissolved
-              oxygen, ammonia, nitrite, nitrate, salinity, alkalinity and hardness.
-              Get a water quality assessment and recommendations.
+              {t('dashboardPage.waterModuleDescription')}
             </p>
 
             <button
               onClick={() => setActivePage('pond-analysis')}
               className="mt-5 w-full py-3 rounded-xl bg-ocean-600 hover:bg-ocean-700 text-white text-sm font-bold flex items-center justify-center gap-2 transition"
             >
-              Analyze Water Quality
+              {t('dashboardPage.analyzeWater')}
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -404,20 +405,18 @@ export default function DashboardPage({ setActivePage }) {
             </div>
 
             <h3 className="text-lg font-extrabold text-slate-900">
-              Shrimp Disease Detection
+              {t('dashboardPage.diseaseModuleTitle')}
             </h3>
 
             <p className="text-sm text-slate-500 leading-relaxed mt-2">
-              Upload a shrimp image for disease screening. View the model's
-              predicted result and confidence when the trained disease model
-              is connected.
+              {t('dashboardPage.diseaseModuleDescription')}
             </p>
 
             <button
               onClick={() => setActivePage('disease-detection')}
               className="mt-5 w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold flex items-center justify-center gap-2 transition"
             >
-              Open Disease Detection
+              {t('dashboardPage.openDiseaseDetection')}
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -432,11 +431,11 @@ export default function DashboardPage({ setActivePage }) {
         <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h2 className="text-lg font-extrabold text-slate-900">
-              Your Registered Ponds
+              {t('dashboardPage.yourPonds')}
             </h2>
 
             <p className="text-sm text-slate-500 mt-1">
-              Pond information saved under your farmer account.
+              {t('dashboardPage.yourPondsSubtitle')}
             </p>
           </div>
 
@@ -444,7 +443,7 @@ export default function DashboardPage({ setActivePage }) {
             onClick={() => setActivePage('history')}
             className="text-sm font-bold text-ocean-600 hover:text-ocean-700"
           >
-            View Analysis History →
+            {t('dashboardPage.viewHistory')} →
           </button>
         </div>
 
@@ -455,12 +454,11 @@ export default function DashboardPage({ setActivePage }) {
             </div>
 
             <h3 className="text-base font-bold text-slate-800">
-              No ponds registered yet
+              {t('dashboardPage.noPonds')}
             </h3>
 
             <p className="text-sm text-slate-500 mt-2 max-w-md mx-auto">
-              Add your first shrimp pond to start recording water quality
-              measurements and managing your farm.
+              {t('dashboardPage.noPondsDescription')}
             </p>
 
             <button
@@ -468,7 +466,7 @@ export default function DashboardPage({ setActivePage }) {
               className="mt-5 px-5 py-2.5 rounded-xl bg-ocean-600 hover:bg-ocean-700 text-white text-sm font-bold"
             >
               <Plus className="w-4 h-4 inline mr-1" />
-              Register Your First Pond
+              {t('dashboardPage.registerFirstPond')}
             </button>
           </div>
         ) : (
@@ -490,7 +488,7 @@ export default function DashboardPage({ setActivePage }) {
 
                     <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
                       <MapPin className="w-3 h-3" />
-                      {pond.location || 'Location not provided'}
+                      {pond.location || t('dashboardPage.locationNotProvided')}
                     </p>
 
                     <div className="flex flex-wrap gap-x-4 gap-y-2 mt-3 text-xs text-slate-500">
@@ -514,7 +512,7 @@ export default function DashboardPage({ setActivePage }) {
 
                     {pond.species && (
                       <p className="text-xs text-slate-400 mt-2">
-                        Species: {pond.species}
+                        {t('dashboardPage.species')}: {pond.species}
                       </p>
                     )}
                   </div>
@@ -525,7 +523,7 @@ export default function DashboardPage({ setActivePage }) {
                   className="px-4 py-2.5 rounded-xl border border-ocean-200 text-ocean-700 hover:bg-ocean-50 text-xs font-bold flex items-center justify-center gap-2 transition"
                 >
                   <Activity className="w-4 h-4" />
-                  Analyze Pond
+                  {t('dashboardPage.analyzePond')}
                 </button>
               </div>
             ))}
@@ -548,18 +546,18 @@ export default function DashboardPage({ setActivePage }) {
             </button>
 
             <h2 className="text-xl font-extrabold text-slate-900">
-              Register New Pond
+              {t('pondForm.title')}
             </h2>
 
             <p className="text-sm text-slate-500 mt-1 mb-6">
-              Enter your pond details. The information will be saved to your account.
+              {t('pondForm.subtitle')}
             </p>
 
             <form onSubmit={handleAddPondSubmit} className="space-y-4">
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Pond Name *
+                  {t('pondForm.pondName')} *
                 </label>
 
                 <input
@@ -573,14 +571,14 @@ export default function DashboardPage({ setActivePage }) {
                       name: e.target.value,
                     })
                   }
-                  placeholder="Example: Pond A1"
+                  placeholder={t('pondForm.pondNamePlaceholder')}
                   className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Pond Location
+                  {t('pondForm.pondLocation')}
                 </label>
 
                 <input
@@ -592,14 +590,14 @@ export default function DashboardPage({ setActivePage }) {
                       location: e.target.value,
                     })
                   }
-                  placeholder="Village / Farm location"
+                  placeholder={t('pondForm.pondLocationPlaceholder')}
                   className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Cultured Species
+                  {t('pondForm.species')}
                 </label>
 
                 <select
@@ -613,21 +611,21 @@ export default function DashboardPage({ setActivePage }) {
                   className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ocean-500"
                 >
                   <option value="Pacific White Shrimp (L. vannamei)">
-                    Pacific White Shrimp (L. vannamei)
+                    {t('pondForm.pacificWhiteShrimp')}
                   </option>
 
                   <option value="Black Tiger Shrimp (P. monodon)">
-                    Black Tiger Shrimp (P. monodon)
+                    {t('pondForm.blackTigerShrimp')}
                   </option>
 
-                  <option value="Other">Other</option>
+                  <option value="Other">{t('pondForm.otherSpecies')}</option>
                 </select>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Pond Area (m²) *
+                    {t('pondForm.pondArea')} *
                   </label>
 
                   <input
@@ -649,7 +647,7 @@ export default function DashboardPage({ setActivePage }) {
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Culture Age (DOC) *
+                    {t('pondForm.cultureAge')} *
                   </label>
 
                   <input
@@ -671,7 +669,7 @@ export default function DashboardPage({ setActivePage }) {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Stocked Shrimp Population (PL) *
+                  {t('pondForm.shrimpPopulation')} *
                 </label>
 
                 <input
@@ -692,7 +690,7 @@ export default function DashboardPage({ setActivePage }) {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Stocking Density (PL / m²)
+                  {t('pondForm.stockingDensity')}
                 </label>
 
                 <input
@@ -706,12 +704,12 @@ export default function DashboardPage({ setActivePage }) {
                       density_per_sqm: e.target.value,
                     })
                   }
-                  placeholder="Leave empty to calculate automatically"
+                  placeholder={t('pondForm.densityPlaceholder')}
                   className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500"
                 />
 
                 <p className="text-[11px] text-slate-400 mt-1">
-                  If left empty, density is calculated from population and pond area.
+                  {t('pondForm.densityHint')}
                 </p>
               </div>
 
@@ -729,12 +727,12 @@ export default function DashboardPage({ setActivePage }) {
                 {savingPond ? (
                   <>
                     <RefreshCw className="w-4 h-4 animate-spin" />
-                    Saving Pond...
+                    {t('pondForm.saving')}
                   </>
                 ) : (
                   <>
                     <Plus className="w-4 h-4" />
-                    Save Pond
+                    {t('pondForm.save')}
                   </>
                 )}
               </button>

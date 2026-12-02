@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 import {
   Bug,
@@ -11,6 +12,28 @@ import {
 } from 'lucide-react';
 
 export default function HomePage({ setActivePage }) {
+  const { t } = useTranslation();
+
+  const trustItems = [
+    t('homePage.trust.water'),
+    t('homePage.trust.disease'),
+    t('homePage.trust.dashboard'),
+  ];
+
+  const waterFeatures = [
+    t('homePage.water.features.oxygen'),
+    t('homePage.water.features.temperature'),
+    t('homePage.water.features.salinity'),
+    t('homePage.water.features.hardness'),
+  ];
+
+  const diseaseFeatures = [
+    t('homePage.disease.features.upload'),
+    t('homePage.disease.features.categories'),
+    t('homePage.disease.features.scores'),
+    t('homePage.disease.features.guidance'),
+  ];
+
   return (
     <div className="w-full overflow-hidden bg-slate-50">
 
@@ -23,28 +46,28 @@ export default function HomePage({ setActivePage }) {
 
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-6">
 
-            {/* LEFT SIDE - CONTENT */}
+            {/* LEFT SIDE */}
             <div className="space-y-6 text-center lg:col-span-7 lg:text-left">
 
               <div className="inline-flex items-center gap-2 rounded-full border border-ocean-200 bg-ocean-50 px-4 py-2 text-xs font-semibold text-ocean-800">
                 <Sparkles size={15} className="text-ocean-600" />
-                BlueNeuron • Precision Aquaculture AI
+                {t('homePage.badge')}
               </div>
 
               <h1 className="text-4xl font-extrabold leading-[1.12] tracking-tight text-slate-900 sm:text-5xl lg:text-6xl xl:text-7xl">
-                Smart Aquaculture.
+                {t('homePage.hero.line1')}
                 <br />
+
                 <span className="bg-gradient-to-r from-ocean-600 via-sky-500 to-teal-500 bg-clip-text text-transparent">
-                  Healthier Shrimp.
+                  {t('homePage.hero.line2')}
                 </span>
+
                 <br />
-                Better Harvests.
+                {t('homePage.hero.line3')}
               </h1>
 
               <p className="mx-auto max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg lg:mx-0">
-                Empowering shrimp farmers with intelligent water-quality
-                monitoring and AI-assisted disease screening to support
-                healthier ponds and smarter farming decisions.
+                {t('homePage.hero.description')}
               </p>
 
               {/* BUTTONS */}
@@ -55,7 +78,7 @@ export default function HomePage({ setActivePage }) {
                   className="group flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-ocean-600 to-ocean-700 px-6 py-4 text-base font-semibold text-white shadow-lg shadow-ocean-600/20 transition hover:-translate-y-0.5 hover:from-ocean-700 hover:to-ocean-800"
                 >
                   <Droplets size={20} />
-                  Water Quality Analysis
+                  {t('homePage.hero.waterButton')}
                   <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
                 </button>
 
@@ -64,7 +87,7 @@ export default function HomePage({ setActivePage }) {
                   className="flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-4 text-base font-semibold text-slate-800 transition hover:border-ocean-400 hover:bg-ocean-50"
                 >
                   <LayoutDashboard size={19} />
-                  Explore Dashboard
+                  {t('homePage.hero.dashboardButton')}
                 </button>
 
               </div>
@@ -72,11 +95,7 @@ export default function HomePage({ setActivePage }) {
               {/* TRUST INDICATORS */}
               <div className="grid max-w-2xl grid-cols-1 gap-4 border-t border-slate-200/80 pt-5 text-left sm:grid-cols-3">
 
-                {[
-                  '5 Water Parameters',
-                  'AI Disease Screening',
-                  'Farmer Dashboard',
-                ].map((item) => (
+                {trustItems.map((item) => (
                   <div key={item} className="flex items-center gap-2">
                     <CheckCircle size={18} className="shrink-0 text-teal-600" />
                     <span className="text-sm font-medium text-slate-600">
@@ -97,7 +116,7 @@ export default function HomePage({ setActivePage }) {
 
                 <img
                   src="/shrimp-pond-hero.png"
-                  alt="Shrimp aquaculture pond with shrimp and water quality monitoring"
+                  alt={t('homePage.hero.imageAlt')}
                   className="relative z-10 h-auto w-full object-contain"
                 />
 
@@ -115,16 +134,15 @@ export default function HomePage({ setActivePage }) {
         <div className="mb-9 max-w-3xl space-y-3">
 
           <p className="text-xs font-extrabold uppercase tracking-widest text-ocean-600">
-            BlueNeuron Platform
+            {t('homePage.features.eyebrow')}
           </p>
 
           <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            Two Essential Tools for Shrimp Farmers
+            {t('homePage.features.title')}
           </h2>
 
           <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
-            Monitor pond water conditions and screen shrimp images for
-            possible disease indicators through one integrated platform.
+            {t('homePage.features.description')}
           </p>
 
         </div>
@@ -144,27 +162,20 @@ export default function HomePage({ setActivePage }) {
 
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <h3 className="text-xl font-bold text-slate-900">
-                  Pond Water Quality Analysis
+                  {t('homePage.water.title')}
                 </h3>
 
                 <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase text-emerald-700">
-                  Core Feature
+                  {t('homePage.water.badge')}
                 </span>
               </div>
 
               <p className="mb-5 text-sm leading-relaxed text-slate-600">
-                Assess pond water quality using five manually entered
-                measurements and receive a clear condition assessment
-                with recommendations.
+                {t('homePage.water.description')}
               </p>
 
               <ul className="space-y-3 border-t border-slate-100 pt-4 text-sm text-slate-600">
-                {[
-                  'Dissolved Oxygen and pH monitoring',
-                  'Temperature and salinity assessment',
-                  'Ammonia (TAN) risk assessment',
-                  'Good, Needs Attention and Critical status',
-                ].map((item) => (
+                {waterFeatures.map((item) => (
                   <li key={item} className="flex items-center gap-2">
                     <CheckCircle size={16} className="shrink-0 text-teal-600" />
                     {item}
@@ -174,7 +185,7 @@ export default function HomePage({ setActivePage }) {
             </div>
 
             <div className="mt-7 flex items-center justify-between border-t border-slate-100 pt-5 text-sm font-bold text-ocean-700">
-              <span>Start Water Analysis</span>
+              <span>{t('homePage.water.button')}</span>
               <ArrowRight size={19} />
             </div>
           </button>
@@ -192,26 +203,20 @@ export default function HomePage({ setActivePage }) {
 
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <h3 className="text-xl font-bold text-slate-900">
-                  Shrimp Disease Detection
+                  {t('homePage.disease.title')}
                 </h3>
 
                 <span className="rounded-full bg-teal-50 px-2.5 py-1 text-[10px] font-bold uppercase text-teal-700">
-                  Deep Learning
+                  {t('homePage.disease.badge')}
                 </span>
               </div>
 
               <p className="mb-5 text-sm leading-relaxed text-slate-600">
-                Upload a shrimp image to screen for possible disease
-                indicators using a trained image-classification model.
+                {t('homePage.disease.description')}
               </p>
 
               <ul className="space-y-3 border-t border-slate-100 pt-4 text-sm text-slate-600">
-                {[
-                  'Shrimp image upload and processing',
-                  'Four trained classification categories',
-                  'Model prediction and class scores',
-                  'Screening guidance and recommendations',
-                ].map((item) => (
+                {diseaseFeatures.map((item) => (
                   <li key={item} className="flex items-center gap-2">
                     <CheckCircle size={16} className="shrink-0 text-teal-600" />
                     {item}
@@ -221,7 +226,7 @@ export default function HomePage({ setActivePage }) {
             </div>
 
             <div className="mt-7 flex items-center justify-between border-t border-slate-100 pt-5 text-sm font-bold text-teal-700">
-              <span>Open Disease Detection</span>
+              <span>{t('homePage.disease.button')}</span>
               <ArrowRight size={19} />
             </div>
           </button>

@@ -1,6 +1,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 
+import { useTranslation } from 'react-i18next';
+
 import {
   Bug,
   Upload,
@@ -17,8 +19,8 @@ import {
 
 import { apiClient } from '../services/apiClient';
 
-
 export default function DiseaseDetectionPage() {
+  const { t } = useTranslation();
 
   const fileInputRef = useRef(null);
 
@@ -34,22 +36,33 @@ export default function DiseaseDetectionPage() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
 
+  // ==========================================
+  // TRANSLATE DISEASE CLASS NAMES
+  // ==========================================
+
+  const getDiseaseLabel = (className) => {
+    const labels = {
+      Healthy: t('diseasePage.classes.healthy'),
+      Black_Gill: t('diseasePage.classes.blackGill'),
+      WSSV: t('diseasePage.classes.wssv'),
+      Black_Gill_WSSV: t('diseasePage.classes.blackGillWssv')
+    };
+
+    return labels[className] || className;
+  };
 
   // ==========================================
   // LOAD FARMER'S PONDS
   // ==========================================
 
   useEffect(() => {
-
     let active = true;
 
     const loadPonds = async () => {
-
       setLoadingPonds(true);
       setError('');
 
       try {
-
         const response = await apiClient.get('/api/ponds');
 
         const data = response.data;
@@ -65,26 +78,17 @@ export default function DiseaseDetectionPage() {
         if (pondList.length > 0) {
           setSelectedPond(String(pondList[0].id));
         }
-
       } catch (err) {
-
         console.error('Failed to load ponds:', err);
 
         if (active) {
-          setError(
-            err.response?.data?.detail ||
-            'Unable to load your ponds. Please try again.'
-          );
+          setError(t('diseasePage.errors.loadPonds'));
         }
-
       } finally {
-
         if (active) {
           setLoadingPonds(false);
         }
-
       }
-
     };
 
     loadPonds();
@@ -92,33 +96,25 @@ export default function DiseaseDetectionPage() {
     return () => {
       active = false;
     };
-
   }, []);
-
 
   // ==========================================
   // CLEAN UP IMAGE PREVIEW URL
   // ==========================================
 
   useEffect(() => {
-
     return () => {
-
       if (previewUrl) {
         URL.revokeObjectURL(previewUrl);
       }
-
     };
-
   }, [previewUrl]);
-
 
   // ==========================================
   // SELECT IMAGE
   // ==========================================
 
   const handleFileChange = (event) => {
-
     const file = event.target.files?.[0];
 
     if (!file) return;
@@ -133,8 +129,7 @@ export default function DiseaseDetectionPage() {
     ];
 
     if (!allowedTypes.includes(file.type)) {
-
-      setError('Please select a JPG, PNG, or WEBP image.');
+      setError(t('diseasePage.errors.invalidFormat'));
 
       event.target.value = '';
 
@@ -144,8 +139,7 @@ export default function DiseaseDetectionPage() {
     const MAX_SIZE = 10 * 1024 * 1024;
 
     if (file.size > MAX_SIZE) {
-
-      setError('Image size must not exceed 10 MB.');
+      setError(t('diseasePage.errors.fileTooLarge'));
 
       event.target.value = '';
 
@@ -155,16 +149,13 @@ export default function DiseaseDetectionPage() {
     setSelectedFile(file);
 
     setPreviewUrl(URL.createObjectURL(file));
-
   };
-
 
   // ==========================================
   // REMOVE SELECTED IMAGE
   // ==========================================
 
   const handleRemoveImage = () => {
-
     setSelectedFile(null);
     setPreviewUrl(null);
     setResult(null);
@@ -173,27 +164,20 @@ export default function DiseaseDetectionPage() {
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
-
   };
-
 
   // ==========================================
   // DISEASE DETECTION API
   // ==========================================
 
   const handleAnalyze = async () => {
-
     if (!selectedPond) {
-
-      setError('Please select one of your ponds.');
-
+      setError(t('diseasePage.errors.selectPond'));
       return;
     }
 
     if (!selectedFile) {
-
-      setError('Please upload a shrimp image first.');
-
+      setError(t('diseasePage.errors.uploadImage'));
       return;
     }
 
@@ -202,7 +186,6 @@ export default function DiseaseDetectionPage() {
     setResult(null);
 
     try {
-
       const formData = new FormData();
 
       formData.append('file', selectedFile);
@@ -216,66 +199,51 @@ export default function DiseaseDetectionPage() {
       setResult(response.data);
 
     } catch (err) {
-
       console.error('Disease detection error:', err);
 
       const status = err.response?.status;
       const detail = err.response?.data?.detail;
 
       if (status === 503) {
-
         setError(
           typeof detail === 'string'
             ? detail
-            : 'The shrimp disease model is unavailable.'
+            : t('diseasePage.errors.modelUnavailable')
         );
 
       } else if (status === 400 || status === 422) {
-
         setError(
           typeof detail === 'string'
             ? detail
-            : 'The uploaded image or pond information is invalid.'
+            : t('diseasePage.errors.invalidRequest')
         );
 
       } else if (status === 401) {
-
-        setError(
-          'Your session has expired. Please log in again.'
-        );
+        setError(t('diseasePage.errors.sessionExpired'));
 
       } else {
-
         setError(
           typeof detail === 'string'
             ? detail
-            : 'Unable to process the image. Please try again.'
+            : t('diseasePage.errors.processingFailed')
         );
-
       }
 
     } finally {
-
       setLoading(false);
-
     }
-
   };
-
 
   // ==========================================
   // RESET PAGE
   // ==========================================
 
   const handleReset = () => {
-
     handleRemoveImage();
 
     setResult(null);
     setError('');
-
   };
-
 
   // ==========================================
   // FORMAT CLASS SCORES
@@ -287,15 +255,12 @@ export default function DiseaseDetectionPage() {
       )
     : [];
 
-
   // ==========================================
   // UI
   // ==========================================
 
   return (
-
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-
 
       {/* PAGE HEADER */}
 
@@ -304,19 +269,17 @@ export default function DiseaseDetectionPage() {
         <div className="flex items-center gap-3">
 
           <div className="w-12 h-12 rounded-2xl bg-purple-50 text-purple-700 flex items-center justify-center">
-
             <Bug className="w-6 h-6" />
-
           </div>
 
           <div>
 
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-              Shrimp Disease Detection
+              {t('diseasePage.title')}
             </h1>
 
             <p className="text-sm text-slate-500 mt-1">
-              Upload shrimp photographs for AI-based disease screening.
+              {t('diseasePage.subtitle')}
             </p>
 
           </div>
@@ -324,7 +287,6 @@ export default function DiseaseDetectionPage() {
         </div>
 
       </div>
-
 
       {/* MODEL STATUS */}
 
@@ -335,53 +297,47 @@ export default function DiseaseDetectionPage() {
         <div>
 
           <h3 className="text-sm font-bold text-purple-900">
-            AI Disease Screening Active
+            {t('diseasePage.modelStatusTitle')}
           </h3>
 
           <p className="text-xs text-purple-800 mt-1 leading-relaxed">
-            BlueNeuron is connected to its trained MobileNetV2
-            shrimp classification model. Upload a shrimp photograph
-            for experimental image-based disease screening.
+            {t('diseasePage.modelStatusDescription')}
           </p>
 
         </div>
 
       </div>
 
-
       {/* MAIN CONTENT */}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-7 items-start">
 
-
         {/* LEFT PANEL - IMAGE UPLOAD */}
 
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
-
 
           <div className="flex items-center gap-2">
 
             <Microscope className="w-5 h-5 text-purple-700" />
 
             <h2 className="text-base font-bold text-slate-900">
-              Shrimp Image Upload
+              {t('diseasePage.uploadPanelTitle')}
             </h2>
 
           </div>
-
 
           {/* POND SELECT */}
 
           <div>
 
             <label className="block text-xs font-bold text-slate-700 mb-2">
-              Select Pond
+              {t('diseasePage.selectPond')}
             </label>
 
             {loadingPonds ? (
 
               <div className="w-full rounded-xl border border-slate-200 p-3 text-sm text-slate-500">
-                Loading your ponds...
+                {t('diseasePage.loadingPonds')}
               </div>
 
             ) : ponds.length > 0 ? (
@@ -405,20 +361,19 @@ export default function DiseaseDetectionPage() {
             ) : (
 
               <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-                No ponds found. Please create a pond before uploading an image.
+                {t('diseasePage.noPonds')}
               </div>
 
             )}
 
           </div>
 
-
           {/* IMAGE INPUT */}
 
           <div>
 
             <label className="block text-xs font-bold text-slate-700 mb-2">
-              Upload Shrimp Photograph
+              {t('diseasePage.uploadLabel')}
             </label>
 
             <input
@@ -429,7 +384,6 @@ export default function DiseaseDetectionPage() {
               className="hidden"
             />
 
-
             {previewUrl ? (
 
               <div className="space-y-3">
@@ -438,12 +392,11 @@ export default function DiseaseDetectionPage() {
 
                   <img
                     src={previewUrl}
-                    alt="Selected shrimp specimen"
+                    alt={t('diseasePage.selectedImageAlt')}
                     className="w-full max-h-80 object-contain"
                   />
 
                 </div>
-
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
 
@@ -461,7 +414,6 @@ export default function DiseaseDetectionPage() {
 
                   </div>
 
-
                   <div className="flex gap-2">
 
                     <button
@@ -469,15 +421,14 @@ export default function DiseaseDetectionPage() {
                       onClick={() => fileInputRef.current?.click()}
                       className="px-3 py-2 rounded-lg bg-purple-50 text-purple-700 text-xs font-semibold hover:bg-purple-100"
                     >
-                      Change
+                      {t('diseasePage.changeImage')}
                     </button>
-
 
                     <button
                       type="button"
                       onClick={handleRemoveImage}
                       className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100"
-                      title="Remove image"
+                      title={t('diseasePage.removeImage')}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -503,11 +454,11 @@ export default function DiseaseDetectionPage() {
                 </div>
 
                 <p className="text-sm font-bold text-slate-800 mt-4">
-                  Click to upload shrimp image
+                  {t('diseasePage.uploadPrompt')}
                 </p>
 
                 <p className="text-xs text-slate-400 mt-2">
-                  JPG, PNG or WEBP · Maximum 10 MB
+                  {t('diseasePage.supportedFormats')}
                 </p>
 
               </button>
@@ -515,7 +466,6 @@ export default function DiseaseDetectionPage() {
             )}
 
           </div>
-
 
           {/* ERROR MESSAGE */}
 
@@ -532,7 +482,6 @@ export default function DiseaseDetectionPage() {
             </div>
 
           )}
-
 
           {/* ACTION BUTTONS */}
 
@@ -555,20 +504,19 @@ export default function DiseaseDetectionPage() {
 
                 <>
                   <RefreshCw className="w-4 h-4 animate-spin" />
-                  Processing Image...
+                  {t('diseasePage.processing')}
                 </>
 
               ) : (
 
                 <>
                   <Bug className="w-4 h-4" />
-                  Check Disease Detection
+                  {t('diseasePage.analyzeButton')}
                 </>
 
               )}
 
             </button>
-
 
             <button
               type="button"
@@ -576,35 +524,30 @@ export default function DiseaseDetectionPage() {
               disabled={loading}
               className="px-5 py-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-semibold disabled:opacity-50"
             >
-              Reset
+              {t('diseasePage.reset')}
             </button>
 
           </div>
 
         </div>
 
-
-
         {/* RIGHT PANEL - DETECTION RESULT */}
 
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
-
 
           <div className="flex items-center gap-2">
 
             <Activity className="w-5 h-5 text-purple-700" />
 
             <h2 className="text-base font-bold text-slate-900">
-              Detection Result
+              {t('diseasePage.resultTitle')}
             </h2>
 
           </div>
 
-
           {result ? (
 
             <div className="space-y-5">
-
 
               {/* PREDICTED CONDITION */}
 
@@ -615,57 +558,54 @@ export default function DiseaseDetectionPage() {
                   <CheckCircle2 className="w-5 h-5 text-purple-700" />
 
                   <h3 className="text-sm font-bold text-purple-900">
-                    Screening Completed
+                    {t('diseasePage.screeningCompleted')}
                   </h3>
 
                 </div>
 
                 <p className="text-lg font-extrabold text-purple-900 mt-2">
-                  {result.predicted_condition || 'Result received'}
+                  {getDiseaseLabel(result.predicted_condition) ||
+                    t('diseasePage.resultReceived')}
                 </p>
 
                 <p className="text-xs text-purple-700 mt-1">
-                  Pond: {result.pond_name || 'Selected pond'}
+                  {t('diseasePage.pondLabel')}: {result.pond_name || t('diseasePage.selectedPond')}
                 </p>
 
               </div>
-
-
 
               {/* HIGHEST MODEL SCORE */}
 
               {result.confidence !== null &&
                 result.confidence !== undefined && (
 
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
 
-                  <p className="text-xs text-slate-500">
-                    Highest Model Score
-                  </p>
+                    <p className="text-xs text-slate-500">
+                      {t('diseasePage.highestScore')}
+                    </p>
 
-                  <p className="text-3xl font-extrabold text-slate-900 mt-1">
-                    {Number(result.confidence).toFixed(2)}%
-                  </p>
+                    <p className="text-3xl font-extrabold text-slate-900 mt-1">
+                      {Number(result.confidence).toFixed(2)}%
+                    </p>
 
-                  <div className="w-full h-2 bg-slate-200 rounded-full mt-3 overflow-hidden">
+                    <div className="w-full h-2 bg-slate-200 rounded-full mt-3 overflow-hidden">
 
-                    <div
-                      className="h-full bg-purple-600 rounded-full"
-                      style={{
-                        width: `${Math.min(
-                          100,
-                          Math.max(0, Number(result.confidence))
-                        )}%`
-                      }}
-                    />
+                      <div
+                        className="h-full bg-purple-600 rounded-full"
+                        style={{
+                          width: `${Math.min(
+                            100,
+                            Math.max(0, Number(result.confidence))
+                          )}%`
+                        }}
+                      />
+
+                    </div>
 
                   </div>
 
-                </div>
-
-              )}
-
-
+                )}
 
               {/* ALL FOUR DISEASE CLASS SCORES */}
 
@@ -674,7 +614,7 @@ export default function DiseaseDetectionPage() {
                 <div className="space-y-3">
 
                   <h3 className="text-sm font-bold text-slate-800">
-                    Disease Class Scores
+                    {t('diseasePage.classScores')}
                   </h3>
 
                   <div className="p-4 rounded-xl border border-slate-200 space-y-4">
@@ -697,12 +637,12 @@ export default function DiseaseDetectionPage() {
 
                             <span className="text-xs font-semibold text-slate-700">
 
-                              {className}
+                              {getDiseaseLabel(className)}
 
                               {isHighest && (
 
                                 <span className="ml-2 text-purple-700">
-                                  (Highest)
+                                  ({t('diseasePage.highest')})
                                 </span>
 
                               )}
@@ -714,7 +654,6 @@ export default function DiseaseDetectionPage() {
                             </span>
 
                           </div>
-
 
                           <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
 
@@ -740,15 +679,12 @@ export default function DiseaseDetectionPage() {
                   </div>
 
                   <p className="text-[11px] text-slate-500 leading-relaxed">
-                    These are model softmax scores, not calibrated
-                    probabilities of disease.
+                    {t('diseasePage.scoreDisclaimer')}
                   </p>
 
                 </div>
 
               )}
-
-
 
               {/* GUIDANCE */}
 
@@ -757,7 +693,7 @@ export default function DiseaseDetectionPage() {
                 <div className="space-y-2">
 
                   <h3 className="text-sm font-bold text-slate-800">
-                    Recommended Guidance
+                    {t('diseasePage.guidanceTitle')}
                   </h3>
 
                   <div className="p-4 rounded-xl bg-slate-50 text-xs text-slate-700 leading-relaxed">
@@ -787,8 +723,6 @@ export default function DiseaseDetectionPage() {
                 </div>
 
               )}
-
-
 
               {/* DISCLAIMER */}
 
@@ -823,19 +757,18 @@ export default function DiseaseDetectionPage() {
               </div>
 
               <h3 className="text-base font-bold text-slate-800 mt-5">
-                Waiting for Image Analysis
+                {t('diseasePage.waitingTitle')}
               </h3>
 
               <p className="text-xs text-slate-500 max-w-sm mt-2 leading-relaxed">
-                Select your pond and upload a shrimp photograph.
-                Your experimental AI screening results will appear here.
+                {t('diseasePage.waitingDescription')}
               </p>
 
               <div className="mt-5 flex items-center gap-2 text-xs text-green-700 bg-green-50 border border-green-200 rounded-xl px-4 py-2.5">
 
                 <CheckCircle2 className="w-4 h-4" />
 
-                Model Connected
+                {t('diseasePage.modelConnected')}
 
               </div>
 
@@ -846,8 +779,6 @@ export default function DiseaseDetectionPage() {
         </div>
 
       </div>
-
-
 
       {/* BOTTOM DISCLAIMER */}
 
@@ -860,17 +791,11 @@ export default function DiseaseDetectionPage() {
           <div>
 
             <h3 className="text-sm font-bold text-slate-800">
-              Important Diagnostic Disclaimer
+              {t('diseasePage.importantDisclaimerTitle')}
             </h3>
 
             <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-              BlueNeuron provides experimental AI-based shrimp
-              disease screening. The model currently has 62.45%
-              validation accuracy on its validation split. Its
-              predictions and confidence scores are not definitive
-              diagnoses. Consult an aquatic animal health
-              professional and use appropriate laboratory testing
-              before making treatment decisions.
+              {t('diseasePage.importantDisclaimer')}
             </p>
 
           </div>
@@ -879,9 +804,6 @@ export default function DiseaseDetectionPage() {
 
       </div>
 
-
     </div>
-
   );
-
 }

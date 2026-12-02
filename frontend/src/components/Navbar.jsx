@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-
+import { useTranslation } from 'react-i18next';
 import {
   Waves,
   LayoutDashboard,
@@ -16,7 +16,41 @@ import {
   ShieldCheck,
   PanelLeftClose,
   PanelLeftOpen,
+  Languages,
 } from 'lucide-react';
+
+import { SUPPORTED_LANGUAGES } from '../locales/languages';
+
+// LANGUAGE SELECTOR
+function LanguageSwitcher() {
+  const { i18n, t } = useTranslation();
+
+  const handleLanguageChange = (event) => {
+    const language = event.target.value;
+
+    localStorage.setItem('blueneuron_language', language);
+    i18n.changeLanguage(language);
+  };
+
+  return (
+    <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2">
+      <Languages size={18} className="text-ocean-600" />
+
+      <select
+        value={i18n.resolvedLanguage || i18n.language}
+        onChange={handleLanguageChange}
+        aria-label={t('language.selectLanguage')}
+        className="max-w-[125px] cursor-pointer bg-transparent text-sm font-semibold text-slate-700 outline-none"
+      >
+        {SUPPORTED_LANGUAGES.map((language) => (
+          <option key={language.code} value={language.code}>
+            {language.nativeName}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
 
 export default function Navbar({
   activePage,
@@ -26,18 +60,21 @@ export default function Navbar({
   onLogout,
   onSidebarCollapseChange,
 }) {
+  const { t } = useTranslation();
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const isFarmer = user && user.role !== 'admin';
 
+  // TRANSLATED NAVIGATION ITEMS
   const navItems = [
-    { id: 'home', label: 'Home', icon: Waves, public: true },
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'pond-analysis', label: 'Water Quality', icon: Droplets },
-    { id: 'disease-detection', label: 'Disease Detection', icon: Bug },
-    { id: 'history', label: 'History', icon: History },
-    { id: 'about', label: 'About', icon: Info, public: true },
+    { id: 'home', label: t('nav.home'), icon: Waves, public: true },
+    { id: 'dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
+    { id: 'pond-analysis', label: t('nav.pondMonitoring'), icon: Droplets },
+    { id: 'disease-detection', label: t('nav.diseaseDetection'), icon: Bug },
+    { id: 'history', label: t('nav.predictionHistory'), icon: History },
+    { id: 'about', label: t('nav.aboutUs'), icon: Info, public: true },
   ];
 
   const handleNavClick = (id) => {
@@ -69,7 +106,7 @@ export default function Navbar({
   const getInitial = () =>
     user?.full_name?.charAt(0)?.toUpperCase() || 'F';
 
-  // BACKEND STATUS FOR PUBLIC NAVIGATION
+  // BACKEND STATUS
   const BackendStatus = ({ compact = false }) => (
     <div
       className={`flex items-center gap-2 rounded-full border font-semibold ${
@@ -87,8 +124,12 @@ export default function Navbar({
       />
 
       {compact
-        ? isBackendOnline ? 'Online' : 'Offline'
-        : isBackendOnline ? 'Backend Online' : 'Backend Offline'}
+        ? isBackendOnline
+          ? t('navbar.online')
+          : t('navbar.offline')
+        : isBackendOnline
+          ? t('common.backendConnectedBadge')
+          : t('common.backendOfflineBadge')}
     </div>
   );
 
@@ -110,13 +151,17 @@ export default function Navbar({
             </span>
           </div>
 
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="rounded-xl p-2 text-slate-600 transition hover:bg-slate-100"
-            aria-label="Toggle navigation"
-          >
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+          <div className="flex items-center gap-2">
+            <LanguageSwitcher />
+
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="rounded-xl p-2 text-slate-600 transition hover:bg-slate-100"
+              aria-label={t('navbar.toggleNavigation')}
+            >
+              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
         </div>
 
         {/* MOBILE BACKDROP */}
@@ -164,26 +209,25 @@ export default function Navbar({
                 </h1>
 
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-teal-700">
-                  Precision AI
+                  {t('navbar.precisionAI')}
                 </p>
 
                 <p className="text-[10px] text-slate-400">
-                  Smart Shrimp Aquaculture
+                  {t('navbar.smartShrimpAquaculture')}
                 </p>
               </div>
             )}
 
-            {/* MOBILE CLOSE BUTTON */}
             <button
               className="ml-auto rounded-lg p-1 text-slate-400 hover:bg-slate-100 lg:hidden"
               onClick={() => setMobileMenuOpen(false)}
-              aria-label="Close sidebar"
+              aria-label={t('navbar.closeSidebar')}
             >
               <X size={20} />
             </button>
           </div>
 
-          {/* COLLAPSE / EXPAND TOGGLE */}
+          {/* COLLAPSE / EXPAND */}
           <div
             className={`
               flex h-14 shrink-0 items-center border-b border-slate-100
@@ -197,8 +241,16 @@ export default function Navbar({
             <button
               onClick={toggleSidebar}
               className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-ocean-200 hover:bg-ocean-50 hover:text-ocean-700"
-              title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              title={
+                sidebarCollapsed
+                  ? t('navbar.expandSidebar')
+                  : t('navbar.collapseSidebar')
+              }
+              aria-label={
+                sidebarCollapsed
+                  ? t('navbar.expandSidebar')
+                  : t('navbar.collapseSidebar')
+              }
             >
               {sidebarCollapsed
                 ? <PanelLeftOpen size={21} />
@@ -210,7 +262,7 @@ export default function Navbar({
           <nav className="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 py-5">
             {(!sidebarCollapsed || mobileMenuOpen) && (
               <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                Main Menu
+                {t('navbar.mainMenu')}
               </p>
             )}
 
@@ -269,11 +321,19 @@ export default function Navbar({
 
           {/* FARMER PROFILE AND LOGOUT */}
           <div className="shrink-0 border-t border-slate-100 p-3">
+
+            {/* LANGUAGE SELECTOR */}
+            {(!sidebarCollapsed || mobileMenuOpen) && (
+              <div className="mb-3 px-2">
+                <LanguageSwitcher />
+              </div>
+            )}
+
             <button
               onClick={() => handleNavClick('profile')}
               title={
                 sidebarCollapsed && !mobileMenuOpen
-                  ? user.full_name || 'Profile'
+                  ? user.full_name || t('navbar.profile')
                   : undefined
               }
               className={`
@@ -294,11 +354,11 @@ export default function Navbar({
                 <>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold text-slate-800">
-                      {user.full_name || 'Farmer'}
+                      {user.full_name || t('navbar.farmer')}
                     </p>
 
                     <p className="text-xs text-slate-400">
-                      Farmer Account
+                      {t('navbar.farmerAccount')}
                     </p>
                   </div>
 
@@ -323,7 +383,7 @@ export default function Navbar({
               onClick={handleLogout}
               title={
                 sidebarCollapsed && !mobileMenuOpen
-                  ? 'Logout'
+                  ? t('nav.logout')
                   : undefined
               }
               className={`
@@ -339,7 +399,7 @@ export default function Navbar({
             >
               <LogOut size={19} />
 
-              {(!sidebarCollapsed || mobileMenuOpen) && 'Logout'}
+              {(!sidebarCollapsed || mobileMenuOpen) && t('nav.logout')}
             </button>
 
             {(!sidebarCollapsed || mobileMenuOpen) && (
@@ -376,19 +436,22 @@ export default function Navbar({
               </span>
 
               <p className="text-[10px] text-slate-400">
-                Smart Shrimp Aquaculture
+                {t('navbar.smartShrimpAquaculture')}
               </p>
             </div>
           </button>
 
           {/* DESKTOP NAVIGATION */}
           <div className="hidden items-center gap-3 lg:flex">
+
+            <LanguageSwitcher />
+
             <BackendStatus />
 
             {user?.role === 'admin' ? (
               <div className="flex items-center gap-2 rounded-full bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700">
                 <ShieldCheck size={18} />
-                Administrator
+                {t('auth.admin')}
               </div>
             ) : user ? (
               <>
@@ -396,13 +459,14 @@ export default function Navbar({
                   onClick={() => handleNavClick('profile')}
                   className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700"
                 >
-                  {user.full_name || 'Account'}
+                  {user.full_name || t('navbar.account')}
                 </button>
 
                 <button
                   onClick={handleLogout}
                   className="rounded-xl p-2 text-rose-600 hover:bg-rose-50"
-                  title="Logout"
+                  title={t('nav.logout')}
+                  aria-label={t('nav.logout')}
                 >
                   <LogOut size={19} />
                 </button>
@@ -413,14 +477,14 @@ export default function Navbar({
                   onClick={() => handleNavClick('login')}
                   className="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-ocean-700"
                 >
-                  Log In
+                  {t('nav.login')}
                 </button>
 
                 <button
                   onClick={() => handleNavClick('register')}
                   className="rounded-xl bg-ocean-600 px-4 py-2 text-sm font-semibold text-white hover:bg-ocean-700"
                 >
-                  Sign Up
+                  {t('nav.getStarted')}
                 </button>
               </>
             )}
@@ -428,12 +492,14 @@ export default function Navbar({
 
           {/* MOBILE NAVIGATION */}
           <div className="flex items-center gap-2 lg:hidden">
+            <LanguageSwitcher />
+
             <BackendStatus compact />
 
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="rounded-xl p-2 text-slate-600 hover:bg-slate-100"
-              aria-label="Toggle menu"
+              aria-label={t('navbar.toggleMenu')}
             >
               {mobileMenuOpen
                 ? <X size={22} />
@@ -452,7 +518,7 @@ export default function Navbar({
               className="flex w-full items-center gap-2 rounded-xl p-3 text-sm font-semibold text-rose-600 hover:bg-rose-50"
             >
               <LogOut size={18} />
-              Logout
+              {t('nav.logout')}
             </button>
           ) : (
             <div className="grid grid-cols-2 gap-3">
@@ -460,14 +526,14 @@ export default function Navbar({
                 onClick={() => handleNavClick('login')}
                 className="rounded-xl border border-slate-200 py-3 text-sm font-semibold"
               >
-                Log In
+                {t('nav.login')}
               </button>
 
               <button
                 onClick={() => handleNavClick('register')}
                 className="rounded-xl bg-ocean-600 py-3 text-sm font-semibold text-white"
               >
-                Sign Up
+                {t('nav.getStarted')}
               </button>
             </div>
           )}

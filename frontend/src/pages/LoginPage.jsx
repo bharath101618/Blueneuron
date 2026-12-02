@@ -13,13 +13,14 @@ import {
 } from 'lucide-react';
 
 import { useAuth } from '../contexts/AuthContext';
+import { useTranslation } from 'react-i18next';
 
 export default function LoginPage({ setActivePage, setUser }) {
-  const [accountType, setAccountType] = useState('farmer');
+  const { t } = useTranslation();
 
+  const [accountType, setAccountType] = useState('farmer');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -45,7 +46,7 @@ export default function LoginPage({ setActivePage, setUser }) {
     const cleanEmail = email.trim().toLowerCase();
 
     if (!cleanEmail || !password) {
-      setError('Please enter your email and password.');
+      setError(t('auth.loginValidation'));
       return;
     }
 
@@ -63,7 +64,7 @@ export default function LoginPage({ setActivePage, setUser }) {
             result?.error?.response?.data?.detail ||
             result?.error?.detail ||
             result?.error?.message ||
-            'Invalid farmer credentials.'
+            t('auth.invalidFarmerCredentials')
           );
           return;
         }
@@ -71,7 +72,7 @@ export default function LoginPage({ setActivePage, setUser }) {
         const loggedInUser = result.data?.user;
 
         if (loggedInUser?.role === 'admin') {
-          setError('Please use Admin Login for this account.');
+          setError(t('auth.useAdminLogin'));
           return;
         }
 
@@ -91,7 +92,7 @@ export default function LoginPage({ setActivePage, setUser }) {
             result.error?.response?.data?.detail ||
             result.error?.detail ||
             result.error?.message ||
-            'Administrator login failed.'
+            t('auth.adminLoginFailed')
           );
           return;
         }
@@ -99,16 +100,12 @@ export default function LoginPage({ setActivePage, setUser }) {
         const data = result?.data || result;
 
         if (!data?.token) {
-          setError(
-            'Authentication token was not returned by the server.'
-          );
+          setError(t('auth.tokenMissing'));
           return;
         }
 
         if (data?.user?.role !== 'admin') {
-          setError(
-            'This account does not have administrator access.'
-          );
+          setError(t('auth.noAdminAccess'));
           return;
         }
 
@@ -121,7 +118,7 @@ export default function LoginPage({ setActivePage, setUser }) {
         err?.response?.data?.detail ||
         err?.detail ||
         err?.message ||
-        'Unable to sign in. Please try again.'
+        t('auth.unableToSignIn')
       );
     } finally {
       setLoading(false);
@@ -139,15 +136,15 @@ export default function LoginPage({ setActivePage, setUser }) {
         </div>
 
         <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-          Welcome to BlueNeuron
+          {t('auth.loginTitle')}
         </h1>
 
         <p className="mt-3 text-sm sm:text-base text-slate-500">
-          AI-powered shrimp aquaculture monitoring and management platform.
+          {t('auth.loginSubtitle')}
         </p>
       </div>
 
-      {/* SINGLE LOGIN CARD */}
+      {/* LOGIN CARD */}
 
       <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-9">
 
@@ -155,7 +152,7 @@ export default function LoginPage({ setActivePage, setUser }) {
 
         <div className="mb-8">
           <p className="mb-3 text-center text-sm font-semibold text-slate-600">
-            Select your account type
+            {t('auth.selectAccountType')}
           </p>
 
           <div className="grid grid-cols-2 rounded-xl bg-slate-100 p-1.5 gap-1">
@@ -171,7 +168,7 @@ export default function LoginPage({ setActivePage, setUser }) {
               }`}
             >
               <UserRound size={18} />
-              Farmer
+              {t('auth.farmer')}
             </button>
 
             <button
@@ -185,7 +182,7 @@ export default function LoginPage({ setActivePage, setUser }) {
               }`}
             >
               <ShieldCheck size={18} />
-              Admin
+              {t('auth.admin')}
             </button>
 
           </div>
@@ -210,13 +207,15 @@ export default function LoginPage({ setActivePage, setUser }) {
           </div>
 
           <h2 className="text-2xl font-extrabold text-slate-900">
-            {isFarmer ? 'Farmer Login' : 'Admin Login'}
+            {isFarmer
+              ? t('auth.farmerLoginTitle')
+              : t('auth.adminLoginTitle')}
           </h2>
 
           <p className="mt-2 text-sm text-slate-500">
             {isFarmer
-              ? 'Manage your ponds, water quality and shrimp health.'
-              : 'Monitor farmers, platform activity and aquaculture analytics.'}
+              ? t('auth.farmerLoginSubtitle')
+              : t('auth.adminLoginSubtitle')}
           </p>
 
           <span
@@ -226,7 +225,9 @@ export default function LoginPage({ setActivePage, setUser }) {
                 : 'bg-indigo-50 text-indigo-700'
             }`}
           >
-            {isFarmer ? 'Farmer Account' : 'Administrator Access'}
+            {isFarmer
+              ? t('auth.farmerAccount')
+              : t('auth.adminAccess')}
           </span>
 
         </div>
@@ -251,7 +252,9 @@ export default function LoginPage({ setActivePage, setUser }) {
               htmlFor="login-email"
               className="mb-2 block text-sm font-semibold text-slate-700"
             >
-              {isFarmer ? 'Email Address' : 'Admin Email'}
+              {isFarmer
+                ? t('auth.emailLabel')
+                : t('auth.adminEmailLabel')}
             </label>
 
             <div className="relative">
@@ -270,8 +273,8 @@ export default function LoginPage({ setActivePage, setUser }) {
                 }}
                 placeholder={
                   isFarmer
-                    ? 'Enter your email'
-                    : 'Enter admin email'
+                    ? t('auth.emailPlaceholder')
+                    : t('auth.adminEmailPlaceholder')
                 }
                 autoComplete="username"
                 required
@@ -293,7 +296,9 @@ export default function LoginPage({ setActivePage, setUser }) {
                 htmlFor="login-password"
                 className="text-sm font-semibold text-slate-700"
               >
-                {isFarmer ? 'Password' : 'Admin Password'}
+                {isFarmer
+                  ? t('auth.passwordLabel')
+                  : t('auth.adminPasswordLabel')}
               </label>
 
               {isFarmer && (
@@ -302,7 +307,7 @@ export default function LoginPage({ setActivePage, setUser }) {
                   onClick={() => setActivePage('forgot-password')}
                   className="text-xs font-semibold text-cyan-700 hover:text-cyan-900 hover:underline"
                 >
-                  Forgot password?
+                  {t('auth.forgotPassword')}
                 </button>
               )}
             </div>
@@ -323,8 +328,8 @@ export default function LoginPage({ setActivePage, setUser }) {
                 }}
                 placeholder={
                   isFarmer
-                    ? 'Enter your password'
-                    : 'Enter admin password'
+                    ? t('auth.passwordPlaceholder')
+                    : t('auth.adminPasswordPlaceholder')
                 }
                 autoComplete="current-password"
                 required
@@ -340,7 +345,11 @@ export default function LoginPage({ setActivePage, setUser }) {
                 type="button"
                 onClick={() => setShowPassword((previous) => !previous)}
                 disabled={loading}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-label={
+                  showPassword
+                    ? t('auth.hidePassword')
+                    : t('auth.showPassword')
+                }
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
               >
                 {showPassword ? (
@@ -366,13 +375,15 @@ export default function LoginPage({ setActivePage, setUser }) {
             {loading ? (
               <>
                 <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                {isFarmer ? 'Signing in...' : 'Verifying administrator...'}
+                {isFarmer
+                  ? t('auth.loggingIn')
+                  : t('auth.verifyingAdmin')}
               </>
             ) : (
               <>
                 {isFarmer
-                  ? 'Sign In as Farmer'
-                  : 'Sign In as Admin'}
+                  ? t('auth.farmerSignIn')
+                  : t('auth.adminSignIn')}
                 <ArrowRight size={19} />
               </>
             )}
@@ -387,7 +398,7 @@ export default function LoginPage({ setActivePage, setUser }) {
           {isFarmer ? (
             <>
               <p className="text-sm text-slate-500">
-                Don't have a farmer account?
+                {t('auth.noFarmerAccount')}
               </p>
 
               <button
@@ -395,18 +406,18 @@ export default function LoginPage({ setActivePage, setUser }) {
                 onClick={() => setActivePage('register')}
                 className="mt-2 text-sm font-bold text-cyan-700 hover:underline"
               >
-                Create Farmer Account
+                {t('auth.createFarmerAccount')}
               </button>
             </>
           ) : (
             <div className="flex flex-col items-center gap-2">
               <div className="flex items-center gap-2 text-xs font-medium text-indigo-700">
                 <ShieldCheck size={16} />
-                Authorized administrators only
+                {t('auth.authorizedAdminsOnly')}
               </div>
 
               <p className="text-xs text-slate-400">
-                Administrator access is protected by role-based authentication.
+                {t('auth.adminSecurityNotice')}
               </p>
             </div>
           )}
@@ -422,13 +433,13 @@ export default function LoginPage({ setActivePage, setUser }) {
         onClick={() => setActivePage('home')}
         className="mt-7 text-sm font-medium text-slate-500 transition hover:text-cyan-700"
       >
-        ← Back to website
+        ← {t('auth.backToWebsite')}
       </button>
 
       {/* FOOTER */}
 
       <div className="mt-8 text-center text-xs text-slate-400">
-        © {new Date().getFullYear()} BlueNeuron. Smart Shrimp Aquaculture.
+        © {new Date().getFullYear()} BlueNeuron. {t('auth.footerTagline')}
       </div>
 
     </div>
